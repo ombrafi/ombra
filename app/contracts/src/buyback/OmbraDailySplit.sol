@@ -20,9 +20,9 @@ interface ITokenPerEth {
 
 /// @title OmbraDailySplit
 /// @notice The team's part of the $OMBRA creator fee, shared out once a day in one transaction. The fee splitter pays
-///         20% of every fee to the staking vault by itself and the rest to the team's wallet. Out of that rest, 30% of
-///         the whole fee is due here: 10% goes to the stock vault's funder, 10% buys $OMBRA and burns it, 10% goes to
-///         the wallet that pays for GPUs. The team keeps the other 50%.
+///         10% of every fee to the staking vault by itself (20% for good once its milestone is passed) and the rest to
+///         the team's wallet. Out of that rest, 30% of the whole fee is due here: 10% goes to the stock vault's funder,
+///         10% buys $OMBRA and burns it, 10% goes to the wallet that pays for GPUs. The team keeps the other 60%, then 50%.
 ///
 ///         What is due is worked out from the splitter's own counter, so anyone can read in `owed` whether the team
 ///         has paid. The three parts are equal and fixed: nobody can change them, and nothing stays in this contract.
