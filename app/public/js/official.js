@@ -5,7 +5,7 @@ const lc = (s) => String(s || "").toLowerCase();
 const PAIR = ""; // the $OMBRA pool on DEX Screener (filled in at launch)
 const X = new Set(["ombrafi_xyz"]), TG = new Set(["ombrafi", "ombrafichat", "ombrafi_bot"]);
 const NPM = /^@ombrafi\/[a-z0-9._-]+$/;
-const NPM_LIVE = false; // nothing is published on npm yet: set true once the @ombrafi packages are there
+const NPM_LIVE = true; // the @ombrafi packages are on npm (user ombrafi, 23 Dec 2026)
 const npmVerdict = (ours) => !ours ? r("no", "This is not our package", "Our package names start with @ombrafi/.")
   : NPM_LIVE ? r("ok", "This package is ours", "Everything we publish on npm starts with @ombrafi/.")
   : r("care", "Not published by us yet", "The name is ours, but we have published nothing on npm yet. An @ombrafi/ package there today is not from us. Our packages are source on GitHub, under github.com/ombrafi.");
@@ -45,7 +45,7 @@ export function checkOfficial(input, { ca = "" } = {}) {
   if (plain && ["x.com", "twitter.com", "mobile.twitter.com", "mobile.x.com"].includes(host)) return X.has(first) ? r("ok", "This is our X account", "@OmbraFi_xyz is the only OMBRA account on X.") : r("no", "This is not our X account", "Our only account on X is @OmbraFi_xyz.");
   if (plain && ["t.me", "telegram.me"].includes(host)) { const n = first === "s" ? parts[1] || "" : first; return TG.has(n) ? r("ok", n === "ombrafi" ? "This is our Telegram channel" : n === "ombrafichat" ? "This is our Telegram group" : "This is our Telegram bot", "The channel is t.me/ombrafi, the group is t.me/ombrafichat and the bot is @ombrafi_bot. We have no others.") : r("no", "This is not our Telegram", "The channel is t.me/ombrafi, the group is t.me/ombrafichat and the bot is @ombrafi_bot. We have no others."); }
   if (plain && host === "github.com") return first === "ombrafi" ? r("ok", "This is our GitHub", "All our public code is under github.com/ombrafi.") : r("no", "This is not our GitHub", "All our public code is under github.com/ombrafi.");
-  if (plain && host === "npmjs.com") { const n = parts[0] === "package" ? parts.slice(1, 3).join("/") : ""; return npmVerdict(NPM.test(n) || (parts[0] === "org" && parts[1] === "ombrafi")); }
+  if (plain && host === "npmjs.com") { const n = parts[0] === "package" ? parts.slice(1, 3).join("/") : ""; return npmVerdict(NPM.test(n) || (parts[0] === "org" && parts[1] === "ombrafi") || parts[0] === "~ombrafi"); }
   if (plain && VENUES.has(host)) {
     const hit = (token && parts.includes(token)) || (host === "dexscreener.com" && PAIR && parts.includes(PAIR));
     return hit ? r("right", "It opens the right token", "{host} is run by others, not by OMBRA. The $OMBRA address in this link is correct.", host) : r("care", "It does not point to $OMBRA", "{host} is run by others, and the $OMBRA address is not in this link.", host);

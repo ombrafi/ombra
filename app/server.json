@@ -14,5 +14,32 @@
       "type": "streamable-http",
       "url": "https://ombrafi.xyz/mcp"
     }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@ombrafi/mcp",
+      "version": "0.4.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "OMBRA_API",
+          "description": "OMBRA API base URL (default https://ombrafi.xyz)",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "OMBRA_RPC",
+          "description": "Robinhood Chain RPC URL (default the public node)",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    }
   ]
 }

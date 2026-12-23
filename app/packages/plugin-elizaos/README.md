@@ -7,9 +7,6 @@ signs nothing.
 
 ## Install
 
-Not published on npm yet: the command below works only once it is. Until then the source is in this folder of
-`https://github.com/ombrafi/ombra`.
-
 ```bash
 npm install @ombrafi/plugin-elizaos
 ```

@@ -94,7 +94,6 @@ export async function callX402Tool(name, args = {}, ctx = {}) {
         } catch (e) { brief.line = { agent: Number(args.agent), note: `line could not be read: ${e.shortMessage || e.message}` }; }
       }
       const credit = args.agent != null ? `,\n  credit: { agentId: ${Number(args.agent)}, maxBorrow: "5", termDays: 7 }  // borrows only the shortfall` : "";
-      brief.install = "@ombrafi/x402 is not on npm yet: git clone https://github.com/ombrafi/ombra, then npm i ./ombra/app/packages/sdk ./ombra/app/packages/x402 ethers";
       brief.code = [
         `import { ethers } from "ethers";`,
         `import { createPayer, RPC_URL } from "@ombrafi/x402";`,

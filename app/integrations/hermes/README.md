@@ -44,15 +44,13 @@ mcp_servers:
 
 Then `/reload mcp`, and `hermes mcp test ombra`. The tools appear as `mcp_ombra_<tool>`.
 
-To run the tools on your own machine instead of the hosted server (Node.js 18 or later), run them from the source,
-since the package is not published on npm yet: `git clone https://github.com/ombrafi/ombra`, then `npm install --omit=dev` in
-`ombra/app`. Then replace the entry:
+To run the tools on your own machine instead of the hosted server (Node.js 18 or later), replace the entry:
 
 ```yaml
 mcp_servers:
   ombra:
-    command: "node"
-    args: ["/absolute/path/to/ombra/app/packages/mcp/bin/ombra-mcp.mjs"]
+    command: "npx"
+    args: ["-y", "@ombrafi/mcp"]
 ```
 
 Use one of the two, not both: a server named in `config.yaml` replaces the package's server of the same name.

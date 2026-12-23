@@ -41,22 +41,14 @@ first call; `check_agent` with `{"agent": 25754}` returns a real record.
 
 ## 2. Local server (stdio)
 
-Only when the user wants the tools to run on their machine. Needs Node.js 18 or later and git. The package is not
-published on npm yet, so it runs from the source:
-
-```bash
-git clone https://github.com/ombrafi/ombra
-cd ombra/app && npm install --omit=dev
-```
-
-Then point the client at the clone's server file, with its absolute path:
+Only when the user wants the tools to run on their machine. Needs Node.js 18 or later.
 
 ```json
 {
   "mcpServers": {
     "ombra": {
-      "command": "node",
-      "args": ["/absolute/path/to/ombra/app/packages/mcp/bin/ombra-mcp.mjs"],
+      "command": "npx",
+      "args": ["-y", "@ombrafi/mcp"],
       "disabled": false,
       "autoApprove": []
     }
