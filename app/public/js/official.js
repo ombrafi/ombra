@@ -2,7 +2,7 @@
 // (public/js/official.test.mjs). It only knows the list below: anything else is "not one of ours".
 // verdicts: "ok" (ours), "right" (run by others, but it opens the right token), "care" (cannot say yes), "no" (not ours).
 const lc = (s) => String(s || "").toLowerCase();
-const PAIR = ""; // the $OMBRA pool on DEX Screener (filled in at launch)
+const PAIR = "0x33ed158a14b74af6c7ee7581a27ab55f29299747cbfe776fbcb9291f7b7ab5e6"; // the $OMBRA pool on DEX Screener (Pons v4 pool id, 23 Dec 2026)
 const X = new Set(["ombrafi_xyz"]), TG = new Set(["ombrafi", "ombrafichat", "ombrafi_bot"]);
 const NPM = /^@ombrafi\/[a-z0-9._-]+$/;
 const NPM_LIVE = true; // the @ombrafi packages are on npm (user ombrafi, 23 Dec 2026)

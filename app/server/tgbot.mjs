@@ -13,9 +13,10 @@
 //
 //   TELEGRAM_POLL=0          set up the profile but do not poll (another process polls this token)
 //   TELEGRAM_DRY_GROUPS=1    never post or delete in groups or channels; log what would happen (for test instances)
+//   TELEGRAM_GROUP_LOG=1     append each group message (time, chat, topic, user, text) to <dataDir>/tg-group.jsonl
 //   TG_AI_PER_MIN, TG_AI_PER_DAY      per user, default 5 and 40
 //   TG_AI_DAILY, TG_AI_DAILY_USD      all users together per UTC day, default 300 answers and $0.25
-import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
+import { readFile, writeFile, rename, mkdir, appendFile } from "node:fs/promises";
 import { join } from "node:path";
 import { config } from "./config.mjs";
 import * as AI from "./tgbot-ai.mjs";
@@ -491,6 +492,7 @@ export function createBot({ api, local, dataDir = "", ai = AI, gas = readGas, cf
       const msg = u.message || u.edited_message;
       if (!msg?.chat) return;   // channel posts, callbacks, member changes: nothing to do
       if (isGroup(msg.chat) && (await hygiene(msg))) return;
+      if (dataDir && process.env.TELEGRAM_GROUP_LOG === "1" && isGroup(msg.chat) && !msg.from?.is_bot) appendFile(join(dataDir, "tg-group.jsonl"), JSON.stringify({ t: new Date((msg.date || 0) * 1000).toISOString(), chat: msg.chat.id, topic: msg.message_thread_id || null, user: msg.from?.username || msg.from?.first_name || "", id: msg.message_id, reply_to: msg.reply_to_message?.message_id || null, edit: !!u.edited_message, text: msg.text ?? msg.caption ?? "" }) + "\n").catch(() => {});
       if (u.edited_message || msg.from?.is_bot || msg.via_bot) return;
       if (now() / 1000 - (msg.date || 0) > STALE_S) return;
       const text = msg.text ?? msg.caption ?? "";

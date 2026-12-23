@@ -26,13 +26,13 @@ block in the city. Reviews can be bought. Repayments can't.
 | OmbraLens | `0x809397AEAF41e2B2ABd45c64f9973Fc6ED001834` |
 | InviteBond | `0xb2c70A4b1E93c757c56427D57008F4795c464eDe` |
 | TreasurySponsor | `0xf7a5FA5c0609E6b9032F0c835d0480b1E1cd845E` |
-| SeatVault2 ($OMBRA lines) | not deployed yet |
+| SeatVault2 ($OMBRA lines) | `0xD33eF9f4631a1D03770Fd3A83CCf2fa68a4D26b6` |
 | StockVault3 (stock token lines) | `0x6bAfDD98f611ac53E6d7946A39f03E717454A4dB` |
 | EthosLane | `0xac5C0982a9dD2816D3DbfAAB9969c84E54fc06E8` |
 | ComputeDesk (prepaid GPU hours) | `0xD12A51ffC1d3D39798321D0F1fc9f42eBFe15305` |
-| RevenueRouter (fee engine) | not deployed yet |
-| BuyAndBack (fee engine) | not deployed yet |
-| OmbraFeeSplitter (creator fee) | not deployed yet |
+| RevenueRouter (fee engine) | `0xC59083e5C751f265dB1A5EA6A307ED607d4D3A74` |
+| BuyAndBack (fee engine) | `0xffa260E6f7A0267be33d4862A13cAf687e1794a0` |
+| OmbraFeeSplitter (creator fee) | `0xE24ED00d6400D37D6EebE80E2B23DCa2C13B9781` |
 | TimelockController (48 hours) | `0x7B20C335F68167eba1805aA937f818150128a02d` |
 | OmbraGuard | `0xe80f8F45540f17FA04f761ab5485a2C0aA8A3493` |
 | OmbraBridge (Robinhood Chain ⇄ OMBRA) | `0xF43Ab84bD1DD918a3b75cB17F5B1A9CaD2f7dEF4` |
