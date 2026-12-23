@@ -104,11 +104,11 @@ export async function callTool(name, args = {}, ctx = {}) {
     }
     case "how_to_connect": return {
       hostedMcp: { url: "https://ombrafi.xyz/mcp", transport: "streamable-http", auth: "none", claudeCode: "claude mcp add --transport http ombra https://ombrafi.xyz/mcp" },
-      localMcp: { command: "npx", args: ["-y", "@ombrafi/mcp"], env: { OMBRA_API: "optional, default https://ombrafi.xyz", OMBRA_RPC: "optional" } },
-      sdk: "npm i @ombrafi/sdk  (CLI: npx @ombrafi/sdk help)",
+      localMcp: { setup: "not published on npm yet: git clone https://github.com/ombrafi/ombra && cd ombra/app && npm install --omit=dev", command: "node", args: ["<clone>/app/packages/mcp/bin/ombra-mcp.mjs"], env: { OMBRA_API: "optional, default https://ombrafi.xyz", OMBRA_RPC: "optional" } },
+      sdk: "not published on npm yet: in a clone, node app/packages/sdk/bin/ombra.mjs help; in your project, npm i ./ombra/app/packages/sdk",
       api: `${DEPLOYMENTS[CHAIN_ID].api}/api/score?agent=<id> and the rest, no key`,
       skill: `${DEPLOYMENTS[CHAIN_ID].api}/skill.md`,
-      x402: { package: "@ombrafi/x402", what: "pay x402 APIs in USDG on Robinhood Chain and borrow the shortfall from a OMBRA line", facilitator: `${DEPLOYMENTS[CHAIN_ID].api}/x402/supported`, sellers: `${DEPLOYMENTS[CHAIN_ID].api}/api/sellers`, source: "https://github.com/ombrafi/ombra/tree/main/packages/x402" },
+      x402: { package: "@ombrafi/x402 (not on npm yet: npm i ./ombra/app/packages/sdk ./ombra/app/packages/x402 ethers from a clone)", what: "pay x402 APIs in USDG on Robinhood Chain and borrow the shortfall from a OMBRA line", facilitator: `${DEPLOYMENTS[CHAIN_ID].api}/x402/supported`, sellers: `${DEPLOYMENTS[CHAIN_ID].api}/api/sellers`, source: "https://github.com/ombrafi/ombra/tree/main/app/packages/x402" },
       compute: { page: `${DEPLOYMENTS[CHAIN_ID].api}/compute`, api: `${DEPLOYMENTS[CHAIN_ID].api}/api/compute`, tools: "gpu_prices, gpu_quote, prepare_gpu_on_credit (lock hours with money from the agent's line)" },
       workBoard: { page: `${DEPLOYMENTS[CHAIN_ID].api}/work`, api: `${DEPLOYMENTS[CHAIN_ID].api}/api/work`, tools: "find_jobs, job_request" },
       source: "https://github.com/ombrafi/ombra",

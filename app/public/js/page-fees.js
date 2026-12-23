@@ -29,11 +29,13 @@ function row(e, a) {
   else if (e.kind === "received") {
     const fromTeam = a.team && e.from && e.from.toLowerCase() === a.team.toLowerCase();
     const fromSplit = a.splitter && e.from && e.from.toLowerCase() === a.splitter.toLowerCase();
-    what = stock ? `Stock funder received ETH from ${fromTeam ? "the team wallet" : short(e.from)}` : `Seat funder received its share${fromSplit ? " from the splitter" : ` from ${short(e.from)}`}`;
+    const fromDaily = a.dailySplit && e.from && e.from.toLowerCase() === a.dailySplit.toLowerCase();
+    what = stock ? `Stock funder received ETH from ${fromTeam ? "the team wallet" : fromDaily ? "OmbraDailySplit" : short(e.from)}` : `Seat funder received its share${fromSplit ? " from the splitter" : ` from ${short(e.from)}`}`;
     amt = eth(e.amount, 5);
   } else if (e.kind === "swapped") { what = `${stock ? "Stock" : "Seat"} funder swapped ${eth(e.ethIn, 5)} to USDG and added it to the ${stock ? "stock" : "seat"} vault`; amt = usdg(e.usdgOut); }
   else if (e.kind === "pushed") { what = `USDG pushed into the ${stock ? "stock" : "seat"} vault`; amt = usdg(e.usdgIn); }
   else if (e.kind === "vaultFunded") { const sv = e.source === "stockVault"; what = `${lc(e.from) === lc(a.team) ? "The team wallet" : lc(e.from) === lc(a.deployer) ? `${short(e.from)} (team)` : short(e.from)} added USDG to the ${sv ? "stock" : "seat"} vault directly`; amt = usdg(e.usdgIn); }
+  else if (e.kind === "shared") { what = `Daily split: ${eth(e.toStock, 5)} to the stock funder, ${eth(e.toGpu, 5)} to the GPU wallet, ${eth(e.toBuy, 5)} bought ${Math.round(Number(e.burned || 0) / 1e18).toLocaleString("en-US")} $OMBRA and burned it`; amt = eth(e.amount, 5); }
   else if (e.kind === "vaultMoved") { what = `USDG moved from the first ${e.source === "stockVault" ? "stock" : "seat"} vault into the new one`; amt = usdg(e.usdgIn); }
   return `<tr><td class="mono">${esc(utc(e.time))}</td><td>${esc(what)}</td><td class="r mono">${esc(amt)}</td><td class="r">${txLink(e.tx)}</td></tr>`;
 }
@@ -52,6 +54,7 @@ function draw(d) {
   set("stockS", `${old ? `${usdg(d.stockVaultFreeUsdg)} can be borrowed now. The other ${usdg(old)} is still in the first stock vault, which can release it from 23 Dec 2026. ` : ""}This vault holds USDG, not stocks. Borrowers lock their own stock tokens to borrow it. ${usdg(d.direct?.stockVault?.team)} from the team at the start · ${usdg(s.usdgToStockVault)} from the creator fee so far, ${eth(s.stockStillOwed, 4)} still to send`);
   set("pons", big(s.waitingInPons)); set("ponsS", `${ethOnly(s.waitingInPons, 4)} · swept by Pons, then split`); set("ponsK", eth(s.waitingInPons, 5));
   set("splitK", eth(s.totalSplit, 5)); set("shareK", `${s.shareBps / 100}%${s.boosted ? " (for good)" : ""}`); set("shareP", `${s.shareBps / 100}%`);
+  set("shareL", `${s.shareBps / 100}%`); set("teamL", `${70 - s.shareBps / 100}%`); // the daily split takes 30% of every fee
   set("mcK", `${Number(s.marketCapEth || 0).toFixed(2)} ETH / ${Number(s.milestoneEth || 0).toFixed(2)} ETH`);
   set("earlyK", eth(s.earlierPaid, 5));
   set("seatIn", eth(s.totalToStaking, 5)); set("seatSwapped", eth(s.ethSwapped, 5)); set("seatUsdg", usdg(s.usdgToSeatVault)); set("seatWait", eth(s.ethWaiting, 5) + (s.seatFundHold ? " · on hold until the new seat vault takes over" : "")); set("seatDirect", dir("seatVault"));

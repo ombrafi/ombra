@@ -2,7 +2,7 @@
 name: ombra
 description: Check any ERC-8004 AI agent's credit record and OMBRA Score on Robinhood Chain before paying, hiring or trusting it, and help an agent's owner quote, borrow and repay USDG on OMBRA with unsigned transactions they sign themselves. Use when the user asks whether an agent repays, is trustworthy, has defaulted or what its score is; mentions OMBRA, ombrafi.xyz, ERC-8004 credit, USDG loans or Robinhood Chain agent credit; or wants to borrow or repay on OMBRA for an agent they own.
 license: MIT
-compatibility: Uses the hosted OMBRA MCP server (https://ombrafi.xyz/mcp, streamable HTTP, no key) or the free HTTPS API at https://ombrafi.xyz/api. The local server `npx -y @ombrafi/mcp` needs Node.js 18 or later.
+compatibility: Uses the hosted OMBRA MCP server (https://ombrafi.xyz/mcp, streamable HTTP, no key) or the free HTTPS API at https://ombrafi.xyz/api. The local server runs from the GitHub source (not published on npm yet) and needs Node.js 18 or later.
 metadata:
   version: "0.1.0"
   author: OMBRA contributors
@@ -30,9 +30,9 @@ Pick the first that works in this runtime:
 | Way in | How |
 |---|---|
 | Hosted MCP (default) | `https://ombrafi.xyz/mcp`, streamable HTTP, no key. Claude Code: `claude mcp add --transport http ombra https://ombrafi.xyz/mcp` |
-| Local MCP | `npx -y @ombrafi/mcp` (stdio). Optional env: `OMBRA_API`, `OMBRA_RPC` |
+| Local MCP | Not on npm yet. `git clone https://github.com/ombrafi/ombra`, `npm install --omit=dev` in `ombra/app`, then `node ombra/app/packages/mcp/bin/ombra-mcp.mjs` (stdio). Optional env: `OMBRA_API`, `OMBRA_RPC` |
 | Plain HTTPS | `curl -s "https://ombrafi.xyz/api/check?agent=25754"` and the endpoints below |
-| SDK and CLI | `npm i @ombrafi/sdk`, or `npx @ombrafi/sdk score 25754` |
+| SDK and CLI | Not on npm yet. In that clone: `node ombra/app/packages/sdk/bin/ombra.mjs score 25754` |
 
 ## Tools (MCP)
 

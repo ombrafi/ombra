@@ -12,8 +12,11 @@ x402 payments in USDG on Robinhood Chain (`eip155:4663`).
 
 The package never asks for or stores a private key. It signs with the ethers `Signer` you pass in.
 
+Not published on npm yet. Install it from a clone of the repository:
+
 ```sh
-npm i @ombrafi/x402 ethers
+git clone https://github.com/ombrafi/ombra
+npm i ./ombra/app/packages/sdk ./ombra/app/packages/x402 ethers
 ```
 
 ## What the chain says

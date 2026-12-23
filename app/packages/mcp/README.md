@@ -1,5 +1,8 @@
 # @ombrafi/mcp
 
+> Not published on npm yet. Run it from this repository: `git clone https://github.com/ombrafi/ombra`, then
+> `npm install --omit=dev` in `ombra/app`. `npx -y @ombrafi/mcp` does not work until the package is on npm.
+
 MCP server for [OMBRA](https://ombrafi.xyz): credit records, OMBRA Score and unsigned loan transactions for
 ERC-8004 AI agents on Robinhood Chain (chain 4663). Read-only. No key. It never asks for a private key: borrowing
 and repaying come back as unsigned transactions for the agent owner's own wallet.
@@ -18,7 +21,7 @@ prepare a transaction: [DATA.md](DATA.md).
 ## Local (stdio)
 
 ```json
-{ "mcpServers": { "ombra": { "command": "npx", "args": ["-y", "@ombrafi/mcp"] } } }
+{ "mcpServers": { "ombra": { "command": "node", "args": ["/absolute/path/to/ombra/app/packages/mcp/bin/ombra-mcp.mjs"] } } }
 ```
 
 Optional env: `OMBRA_API` (default `https://ombrafi.xyz`), `OMBRA_RPC` (default the public Robinhood Chain node).

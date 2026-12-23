@@ -10,7 +10,8 @@ scout is a small open-source agent with its own wallet. On each pass it:
 6. notes the requests the board saw paid;
 7. repays its open loans, soonest due first, while its wallet holds enough.
 
-It uses [`@ombrafi/sdk`](https://www.npmjs.com/package/@ombrafi/sdk) for every OMBRA read and for the repayment.
+It uses [`@ombrafi/sdk`](../../../packages/sdk) for every OMBRA read and for the repayment. The SDK is not published on
+npm yet, so scout loads the copy in this repository.
 
 ## Safe by default
 
@@ -26,7 +27,7 @@ of its own loan, and only with all three switches on.
 ## Set it up
 
 ```bash
-npm install
+(cd ../../.. && npm install --omit=dev)   # ethers for app/ and the SDK copy scout uses
 node cli.mjs init            # makes .scout/wallet.json (owner-only) and prints the wallet's address
 ```
 

@@ -1,5 +1,5 @@
 // Hosted OMBRA MCP over streamable HTTP: POST https://ombrafi.xyz/mcp (also https://mcp.ombrafi.xyz/ and /mcp).
-// The data-only edition is at /mcp/data (server/mcp-data.mjs). Stateless, read-only, no key. The tools are the same module the npm package @ombrafi/mcp runs over stdio.
+// The data-only edition is at /mcp/data (server/mcp-data.mjs). Stateless, read-only, no key. The tools are the same module packages/mcp runs over stdio (not published on npm yet).
 import { handleRpc, SERVER_INFO, TOOLS } from "../packages/mcp/core.mjs";
 import { handleDataRpc, DATA_INFO, DATA_TOOLS } from "./mcp-data.mjs";
 

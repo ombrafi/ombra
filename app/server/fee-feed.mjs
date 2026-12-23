@@ -1,7 +1,10 @@
-// Posts every creator-fee movement into the "Creator Fee" topic of the OMBRA Telegram group, so it stays out of the
-// main chat: each split, each swap into the seat vault or the stock vault, each team send to the stock funder and each
-// direct team top-up, with its transaction. Reads the same events as ombrafi.xyz/fees (fees-flow.mjs).
-// State (topic, chat, what was posted) lives in data/fee-feed.json; with no state file the feed stays off.
+// Posts every creator-fee movement into a "Creator Fee" topic of the OMBRA Telegram group, so it stays out of the
+// main chat: each split, each swap into the seat vault or the stock vault, each daily split through OmbraDailySplit
+// (a third to the stock funder, a third to the GPU wallet, a third buys $OMBRA and burns it) and each direct team
+// top-up, with its transaction. Reads the same events as ombrafi.xyz/fees (fees-flow.mjs).
+// The topic: FEE_FEED_CHAT (the group's chat id) and FEE_FEED_TOPIC (the topic's message_thread_id) in the environment,
+// or "chat" and "thread" in data/fee-feed.json. Neither is set until the topic exists; without one the feed stays off.
+// What was posted lives in data/fee-feed.json.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { config } from "./config.mjs";
@@ -10,6 +13,7 @@ import { feesFlow } from "./fees-flow.mjs";
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const STATE_FILE = fileURLToPath(new URL("../data/fee-feed.json", import.meta.url));
 const TICK_MS = 120_000, FIRST_MS = 90_000;
+const ENV_CHAT = process.env.FEE_FEED_CHAT || "", ENV_TOPIC = Number(process.env.FEE_FEED_TOPIC || 0);
 let state = null, busy = false;
 
 const load = () => { try { return JSON.parse(readFileSync(STATE_FILE, "utf8")); } catch { return null; } };
@@ -20,30 +24,42 @@ const key = (e) => `${e.tx}:${e.i}`;
 function fmt(px) {
   const eth = (w, d = 4) => { const v = Number(w || 0) / 1e18; const s = `${v.toFixed(d)} ETH`; return px ? `${s} ($${(v * px).toFixed(2)})` : s; };
   const usdg = (u) => `${(Number(u || 0) / 1e6).toFixed(2)} USDG`;
-  return { eth, usdg };
+  const tok = (w) => Math.round(Number(w || 0) / 1e18).toLocaleString("en-US");
+  return { eth, usdg, tok };
 }
 
 function compose(group, d) {
-  const { eth, usdg } = fmt(Number(d.ethUsd || 0));
-  const a = d.addresses || {}, s = d.stats || {};
+  const { eth, usdg, tok } = fmt(Number(d.ethUsd || 0));
+  const a = d.addresses || {};
   const ex = config().explorer;
   const link = (h) => (ex ? `${ex}/tx/${h}` : h);
   const out = [];
   const split = group.find((e) => e.kind === "split");
   const earlier = group.find((e) => e.kind === "earlier");
   if (split) {
-    const owed = (BigInt(split.amount) * 1000n) / 10000n;
+    const due = (BigInt(split.amount) * 3000n) / 10000n; // OmbraDailySplit.DUE_BPS
     out.push([
       "Creator fee split",
       `${eth(split.amount)} came in from Pons.`,
       `- ${eth(split.toStaking)} (${split.shareBps / 100}%) to the seat funder, for seat lines`,
       `- ${eth(split.toTeam)} to the team`,
       earlier ? `Fees from before activation paid to the team first: ${eth(earlier.amount)}.` : "",
-      `Stock lines: ${eth(owed)} (10% of this split) is now due from the team's own share to the stock funder. The send is posted here when it lands.`,
+      `Daily split: ${eth(due)} (30% of this fee) is now due from the team's share. It goes out through OmbraDailySplit in one transaction a day: a third to the stock funder for stock lines, a third to the GPU wallet, and a third buys $OMBRA and burns it. That send is posted here when it lands.`,
     ].filter(Boolean).join("\n"));
   }
   for (const e of group) {
-    if (e.kind === "received" && e.source === "stockFunder") {
+    if (e.kind === "shared") {
+      out.push([
+        "Daily split",
+        `${eth(e.amount)} went out through OmbraDailySplit in one transaction:`,
+        `- ${eth(e.toStock)} to the stock funder, for stock lines`,
+        `- ${eth(e.toGpu)} to the GPU wallet`,
+        `- ${eth(e.toBuy)} bought ${tok(e.burned)} $OMBRA, burned at once (sent to 0x…dEaD)`,
+        BigInt(e.stillOwed || 0) > 0n ? `Still due: ${eth(e.stillOwed)}.` : "Nothing more is due.",
+      ].join("\n"));
+    } else if (e.kind === "received" && e.source === "stockFunder" && a.dailySplit && lc(e.from) === lc(a.dailySplit)) {
+      // the stock funder's part of a daily split: told in the daily split's own post
+    } else if (e.kind === "received" && e.source === "stockFunder") {
       const who = lc(e.from) === lc(a.team) ? "The team" : `${e.from.slice(0, 6)}…${e.from.slice(-4)}`;
       out.push(`${who} sent ${eth(e.amount)} to the stock funder for stock lines.`);
     } else if (e.kind === "swapped") {
@@ -84,10 +100,10 @@ async function tick() {
       const { eth, usdg } = fmt(Number(d.ethUsd || 0));
       const s = d.stats || {};
       await post([
-        "This topic follows the $OMBRA creator fee. Every split, every swap into the seat vault or the stock vault, and every team send for stock lines is posted here with its transaction, so the main chat stays clear.",
+        "This topic follows the $OMBRA creator fee. Every split, every swap into the seat vault or the stock vault, and every daily split with its buy and burn is posted here with its transaction, so the main chat stays clear.",
         "",
         `So far: ${eth(s.totalSplit)} split, ${eth(s.totalToStaking)} to seat lines, ${d.stockVaultUsdg != null ? usdg(d.stockVaultUsdg) : "—"} in the stock vault.`,
-        "This is not a buyback: the fee backs credit lines.",
+        "The splitter sends 10% of every fee to seat lines (20% for good once the market cap reaches 20.58 ETH). Once a day 30% of the fee goes out through OmbraDailySplit: 10% to the stock funder, 10% to the GPU wallet, and 10% buys $OMBRA and burns it.",
         "",
         "Live: ombrafi.xyz/fees",
       ].join("\n"));
@@ -112,8 +128,9 @@ async function tick() {
 export function initFeeFeed() {
   const c = config();
   if (!TOKEN || c.local) return;
-  state = load();
-  if (!state?.chat || !state?.thread) { state = null; console.warn("[fee-feed] no topic set; off"); return; }
+  state = load() || {};
+  if (ENV_CHAT && ENV_TOPIC) Object.assign(state, { chat: ENV_CHAT, thread: ENV_TOPIC });
+  if (!state.chat || !state.thread) { state = null; console.warn("[fee-feed] off: no topic set (FEE_FEED_CHAT and FEE_FEED_TOPIC, or chat and thread in data/fee-feed.json)"); return; }
   console.log("[fee-feed] on, topic", state.thread);
   setTimeout(() => { tick(); setInterval(tick, TICK_MS).unref(); }, FIRST_MS).unref();
 }

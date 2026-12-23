@@ -1,4 +1,6 @@
-// Keeper ("robot penagih"): the contracts cannot act on their own, so this loop does the permissionless chores.
+// Keeper: the contracts cannot act on their own, so this loop does the permissionless chores, every 10 minutes.
+//   0. a loan inside its repay window   → autoRepay.run(loanId)      (repaid in full from the plans its payers set;
+//                                                                       only once AutoRepay is deployed)
 //   1. a loan past its due date + grace  → pool.markDefault(loanId)   (the backer's stake repays the pool)
 //   2. a defaulted agent with a bond     → bond.slash(agentId)        (the 5 USDG goes to the owner's safe)
 //   3. a treasury line that is idle      → treasury.reclaim(agentId)  (defaulted at once, otherwise after idlePeriod;
@@ -16,6 +18,7 @@ import { config } from "./config.mjs";
 import { withRpc, isRevert } from "./chain.mjs";
 import { inTurn, sendRoomy } from "./keeper-turn.mjs";
 import { keeperView } from "./pool.mjs";
+import { v2Config } from "./v2config.mjs";
 
 const ABI_DIR = fileURLToPath(new URL("../contracts/abi/", import.meta.url));
 const iface = (n) => { const f = ABI_DIR + n + ".json"; return new Interface(existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : []); };
@@ -24,6 +27,8 @@ const LOW_GAS = 3n * 10n ** 14n; // 0.0003 ETH
 
 let signer = null, busy = false, warnedLow = 0;
 const POOL = iface("OmbraPool"), BOND = iface("InviteBond"), TREAS = iface("TreasurySponsor");
+const AUTO = new Interface(["function run(uint256 loanId) returns (uint256 due)", "function window() view returns (uint256)"]);
+let autoWindow = { at: "", s: 0 }; // AutoRepay's window (immutable), read once per address
 export const keeperStatus = { enabled: false, address: "", lastRun: 0, sent: 0, lastTx: "", lowGas: false };
 
 export async function initKeeper() {
@@ -50,6 +55,22 @@ export async function act(label, to, data, gasLimit = 0n) {
   return rc?.status === 1;
 }
 
+/** Open loans AutoRepay may repay now, soonest due first: its window opens at most `windowS` before the due time
+ *  (RepayWindow can open it later, never earlier) and a late plan pays until the loan can be marked defaulted.
+ *  `run` is still simulated before any send, so a loan with no plan, too little allowance or too early costs nothing. */
+export function autoRepayDue(loans, now, grace, windowS) {
+  if (!(windowS > 0)) return [];
+  return loans.filter((l) => l.dueAt - windowS <= now && now <= l.dueAt + grace).sort((a, b) => a.dueAt - b.dueAt || a.id - b.id);
+}
+
+async function repayWindow(addr) {
+  if (autoWindow.at !== addr) {
+    const r = await withRpc((p) => p.call({ to: addr, data: AUTO.encodeFunctionData("window") }));
+    autoWindow = { at: addr, s: Number(AUTO.decodeFunctionResult("window", r)[0]) };
+  }
+  return autoWindow.s;
+}
+
 async function tick() {
   const c = config();
   if (busy || !signer || !c.deployed) return;
@@ -60,6 +81,11 @@ async function tick() {
     if (keeperStatus.lowGas && Date.now() - warnedLow > 6 * 3600_000) { warnedLow = Date.now(); console.warn(`[keeper] low gas: ${formatEther(bal)} ETH at ${signer.address}`); }
     if (bal === 0n) return;
     const v = keeperView();
+    // 0. repay on time: loans inside AutoRepay's window
+    const auto = v2Config().addresses.autoRepay;
+    if (auto) for (const l of autoRepayDue(v.loans, v.now, v.grace, await repayWindow(auto))) {
+      await act(`autoRepay loan ${l.id}`, auto, AUTO.encodeFunctionData("run", [l.id]));
+    }
     // 1. defaults
     for (const l of v.loans) {
       if (l.dueAt + v.grace >= v.now) continue;

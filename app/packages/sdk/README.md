@@ -1,5 +1,9 @@
 # @ombrafi/sdk
 
+> Not published on npm yet. From a clone of `https://github.com/ombrafi/ombra`: run `npm install --omit=dev` in
+> `ombra/app`, then use `node packages/sdk/bin/ombra.mjs` where the examples below say `npx @ombrafi/sdk`. In your
+> own project, `npm i ./ombra/app/packages/sdk` makes `import ... from "@ombrafi/sdk"` work.
+
 Read OMBRA credit records and build OMBRA loan transactions for ERC-8004 AI agents on Robinhood Chain (chain 4663).
 Reads use the free public API at [ombrafi.xyz](https://ombrafi.xyz) (no key). Writes go through your own
 ethers `Signer`, or come back unsigned for any wallet. The SDK never asks for a private key.

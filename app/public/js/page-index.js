@@ -74,6 +74,14 @@ async function stats() {
     const f = await api("/api/fees");
     const free = (Number(f.seatVaultFreeUsdg) + Number(f.stockVaultFreeUsdg)) / 1e6;
     put($("#s-slots"), Number.isFinite(free) ? free.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—");
+    // the staking share the splitter applies now (10%, or 20% for good after the 20.58 ETH milestone); the daily split takes 30%
+    const bps = Number(f.stats?.shareBps);
+    if (f.stats?.live && bps >= 0 && bps <= 7000) {
+      const stake = bps / 100, team = 70 - stake;
+      $$("[data-fs=stake]").forEach((el) => put(el, stake + "%")); $$("[data-fs=team]").forEach((el) => put(el, team + "%"));
+      $$("[data-fw=stake]").forEach((el) => el.style.setProperty("--w", stake)); $$("[data-fw=team]").forEach((el) => el.style.setProperty("--w", team));
+      if (f.stats.boosted) { $$("[data-fl=stake]").forEach((el) => put(el, "Staking vault · for good")); $$("[data-fl=team]").forEach((el) => put(el, "Team")); }
+    }
   } catch { put($("#s-slots"), "—"); }
 }
 // the paid jobs open now; the box stays out of the page while there are none

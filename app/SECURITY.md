@@ -27,7 +27,7 @@ on a fork of Robinhood Chain (see `contracts/test/fork/` for the pattern). Never
   the stock vaults, the Ethos lane, the seat oracle, the compute desk and its hour tokens, the creator-fee splitter, the seat and
   stock funders, the pool price reader, the fee engine (RevenueRouter, BuyAndBack, their price check and router), `OmbraGuard` and the timelock, and the v2 agent contracts (AutoRepay, LineKey,
   AgentLease, IncomeRouter).
-- The site and its API at ombrafi.xyz, the hosted MCP server, and the npm packages `@ombrafi/*`.
+- The site and its API at ombrafi.xyz, the hosted MCP server, and the packages in `app/packages` (`@ombrafi/*`, not published on npm yet).
 
 ## Out of scope
 

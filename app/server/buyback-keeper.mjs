@@ -8,8 +8,8 @@
 //   - claimAndSplit() when at least SPLIT_MIN ETH waits (claimable in the escrow + held), or once a day for any amount
 //   - fund(amount, floor) on the seat funder when a full chunk waits or a smaller amount has waited FUND_STALE;
 //     floor = ETH price (Hyperliquid, Coinbase fallback) less FLOOR_BPS; every call is simulated first
-//   - the same fund() on the stock funder (same contract, pointed at StockVault v2): the team sends it ETH equal to
-//     STOCK_COMMIT_BPS of every creator-fee split since STOCK_COMMIT_FROM (a team commitment, not a splitter rule)
+//   - the same fund() on the stock funder (same contract, pointed at the stock vault): OmbraDailySplit sends it ETH equal
+//     to STOCK_COMMIT_BPS of every creator-fee split, once a day, out of the team's part (not a splitter rule)
 // It runs offset from the oracle poster so the two never send at the same moment from the same key.
 import { readFile } from "node:fs/promises";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -48,9 +48,9 @@ const SPLIT_EVERY = 24 * 3600, FUND_STALE = 6 * 3600, FUND_MIN = 300_000_000_000
 const STOCK_STALE = 120;
 const FLOOR_BPS = 150n; // the swap must return at least the live ETH price less 1.5%
 const lower = (s) => String(s || "").toLowerCase();
-// team commitment (21 Dec 2026): ETH equal to 10% of each creator-fee split goes to the stock funder, counted from the
-// splitter's totalSplit when the stock funder went live (block 142912372)
-const STOCK_COMMIT_BPS = 1000n, STOCK_COMMIT_FROM = 49_918_275_148_746_892n;
+// the stock part of the daily split: ETH equal to 10% of each creator-fee split goes to the stock funder, counted from the
+// splitter's first split (OmbraDailySplit counts from the same start)
+const STOCK_COMMIT_BPS = 1000n, STOCK_COMMIT_FROM = 0n;
 
 let signer = null, busy = false, lastSplitAt = 0;
 // when ETH started waiting in each funder: kept on disk, so a restart does not restart the FUND_STALE wait
@@ -156,7 +156,7 @@ export async function buybackStats() {
     const committed = split > STOCK_COMMIT_FROM ? ((split - STOCK_COMMIT_FROM) * STOCK_COMMIT_BPS) / 10_000n : 0n;
     const received = sEthIn + sHeld;
     Object.assign(v, {
-      stockFunder: stf, stockCommitBps: Number(STOCK_COMMIT_BPS), stockCommitNote: "Team commitment, not a splitter rule: the team sends ETH equal to 10% of every creator-fee split since 21 Dec 2026 to the stock funder, which can only turn it into USDG for the stock vault.",
+      stockFunder: stf, stockCommitBps: Number(STOCK_COMMIT_BPS), stockCommitNote: "Out of the team's part, not a splitter rule: once a day OmbraDailySplit sends ETH equal to 10% of every creator-fee split to the stock funder, which can only turn it into USDG for the stock vault.",
       stockCommitted: committed.toString(), stockReceived: received.toString(), stockStillOwed: (committed > received ? committed - received : 0n).toString(),
       stockSwaps: Number(sSwaps), ethSwappedToStock: sEthIn.toString(), usdgToStockVault: sUsdg.toString(), stockLastSwapAt: Number(sLast), stockEthWaiting: sHeld.toString(),
     });
