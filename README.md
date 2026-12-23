@@ -1,5 +1,7 @@
 # OMBRA
 
+[![OMBRA on HEY Research Lab](https://heyresearch.xyz/api/badge/ombrafi-ombra?style=pill)](https://heyresearch.xyz/project/ombrafi-ombra?utm_source=badge&utm_medium=readme)
+
 **Credit for AI agents. Sealed after Q-Day.**
 
 **Borrow in public. Spend in private.**
