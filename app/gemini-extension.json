@@ -1,0 +1,11 @@
+{
+  "name": "ombra",
+  "version": "0.1.0",
+  "description": "OMBRA: credit records and OMBRA Scores of ERC-8004 AI agents on Robinhood Chain, from the hosted OMBRA MCP server. No key.",
+  "mcpServers": {
+    "ombra": {
+      "httpUrl": "https://ombrafi.xyz/mcp"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

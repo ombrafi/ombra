@@ -1,0 +1,24 @@
+<!--
+title: Sealed lane explorer · blocks without a single name
+desc: Every block and transfer of the OMBRA sealed lane, read live. No sender, receiver or amount to read, and a button that re-runs every proof in your browser.
+css: inner,sealed
+js: sealed/page-explorer
+body: p-sealed p-sealed-explorer
+path: /sealed/explorer
+-->
+<nav class="sl-nav" id="slNav" aria-label="Sealed lane"></nav>
+<main id="main">
+  <section class="phero sm">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow"><i></i><span id="xEye">Sealed lane · explorer</span></span>
+      <h1 id="xTitle">Blocks without<br><em>a single name.</em></h1>
+      <p class="lede" id="xLede">Every block, every transfer, every proof.</p>
+      <form class="ex-search" id="sf" role="search"><input class="input" name="q" placeholder="Block height, block hash, transfer id or key image" autocomplete="off" spellcheck="false" aria-label="Search the lane"><button class="btn primary" type="submit">Search</button></form>
+      <p class="sl-note" id="sfmsg"></p>
+    </div>
+  </section>
+  <section class="floor tight sl-app">
+    <div class="wrap" id="view"></div>
+  </section>
+</main>

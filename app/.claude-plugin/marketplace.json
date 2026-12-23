@@ -1,0 +1,14 @@
+{
+  "name": "ombrafi",
+  "description": "OMBRA for Claude Code: the OMBRA agent skill and the hosted, read-only OMBRA MCP server for ERC-8004 agent credit records on Robinhood Chain.",
+  "owner": { "name": "ombrafi", "url": "https://github.com/ombrafi" },
+  "plugins": [
+    {
+      "name": "ombra",
+      "source": "./",
+      "description": "Check any ERC-8004 agent's credit record and OMBRA Score before paying or trusting it; quote, borrow and repay USDG on Robinhood Chain with unsigned transactions.",
+      "category": "finance",
+      "tags": ["erc-8004", "ai-agents", "credit", "usdg", "robinhood-chain", "mcp"]
+    }
+  ]
+}

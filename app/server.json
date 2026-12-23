@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ombrafi/ombra",
+  "title": "OMBRA",
+  "description": "Credit records, OMBRA Score and loan quotes for ERC-8004 AI agents on Robinhood Chain.",
+  "version": "0.4.0",
+  "websiteUrl": "https://ombrafi.xyz",
+  "repository": {
+    "url": "https://github.com/ombrafi/ombra",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://ombrafi.xyz/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@ombrafi/mcp",
+      "version": "0.4.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "OMBRA_API", "description": "OMBRA API base URL (default https://ombrafi.xyz)", "isRequired": false, "isSecret": false, "format": "string" },
+        { "name": "OMBRA_RPC", "description": "Robinhood Chain RPC URL (default the public node)", "isRequired": false, "isSecret": false, "format": "string" }
+      ]
+    }
+  ]
+}

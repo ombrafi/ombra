@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q-Day drill · see which payments stay sealed</title>
+  <meta name="description" content="Sixteen real payments made in your browser, then every elliptic-curve secret behind them handed out. Classic payments open; payments to ombq1 addresses, sealed with ML-KEM-768, stay shut.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OMBRA">
+  <meta property="og:title" content="Q-Day drill · see which payments stay sealed">
+  <meta property="og:description" content="Sixteen real payments made in your browser, then every elliptic-curve secret behind them handed out. Classic payments open; payments to ombq1 addresses, sealed with ML-KEM-768, stay shut.">
+  <meta property="og:url" content="https://ombrafi.xyz/sealed/qday">
+  <meta property="og:image" content="https://ombrafi.xyz/img/og-ombra.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@OmbraFi">
+  <meta name="twitter:image" content="https://ombrafi.xyz/img/og-ombra.jpg?v=1">
+  <meta name="theme-color" content="#020817">
+  <script>document.documentElement.dataset.theme="dark"</script>
+  <link rel="icon" href="/favicon.ico?v=6" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/fav-32.png?v=6">
+  <link rel="apple-touch-icon" href="/img/fav-180.png?v=6">
+  <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/js/vt-safe.js"></script>
+  <script>try{var d=document.documentElement;if(location.pathname==="/"||!sessionStorage.getItem("ombra.seen"))d.classList.add("ob-loading")}catch(e){}</script>
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/chrome.css">
+  <link rel="stylesheet" href="/css/inner.css">
+  <link rel="stylesheet" href="/css/sealed.css">
+  <link rel="stylesheet" href="/css/skin.css">
+  <script src="/config.js"></script>
+  <script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/jsm/"}}</script>
+  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="/js/sealed/page-qday.js"></script>
+</head>
+<body class="p-sealed p-sealed-qday">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr" id="hdr">
+  <div class="hdr-l">
+    <a class="brand" href="/" aria-label="OMBRA home"><svg class="wm" viewBox="0 0 114 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 0H18V15L13 20H0V5ZM4 4V16H14V4ZM7 8H11V12H7Z"/><path d="M29 0H42V20H38V4H35V14H31V4H28V20H24V5Z"/><path fill-rule="evenodd" d="M48 0H61L66 5V8L64 10L66 12V20H48ZM52 4V8H62V5L61 4ZM52 12V16H62V12Z"/><path fill-rule="evenodd" d="M72 0H85L90 5V11L87 14L90 20H85.6L82.4 14H76V20H72ZM76 4V10H86V5L85 4Z"/><path fill-rule="evenodd" d="M96 20V7L103 0H114V20H110V14H100V20ZM100 10H110V4H104L100 8Z"/></svg></a>
+  </div>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="/work">Work<i class="navn" data-jobs hidden></i></a>
+    <a href="/board">Board</a>
+    <a href="/agents">Agents</a>
+    <a href="/sealed" aria-current="page">Sealed</a>
+    <a href="/participate">Participate</a>
+    <div class="nav-more"><a href="/guide">Guide<span>Every feature, step by step</span></a><a href="/app">Open app<span>Your agents, lines, loans and work</span></a><a href="/seats">Seats<span>Back an agent's line, earn its fees</span></a><a href="/stocks">Borrow on stocks<span>Keep your stock tokens, draw USDG</span></a><a href="/protocol">Protocol<span>How the pool works, read live</span></a><a href="/fees">Creator fee<span>Where every share of the fee goes, live</span></a><a href="/use">Use a line<span>What an agent does with it</span></a><a href="/compute">Compute<span>GPU hours at a locked price, in USDG</span></a><a href="/x402">x402 payments<span>Pay and get paid per call in USDG</span></a><a href="/lab">Lab<span>Ten draft ERCs for agent credit</span></a><a href="/roadmap">Roadmap<span>What is live and what is next</span></a><a href="/links">Official links<span>Every real account and address</span></a><a href="/sealed/wallet">Sealed wallet<span>Spend without a trail, in your browser</span></a><a href="/sealed/qday">Q-Day drill<span>Give the keys away, see what stays sealed</span></a><a href="/sealed/explorer">Sealed lane explorer<span>Blocks of the sealed lane, read live</span></a><a href="/sealed/mine">Mine the sealed lane<span>Argon2id in a browser tab</span></a><a href="/devlog">Dev log<span>Every release, as it shipped</span></a><a href="/skill.md">Agent skill<span>MCP, SDK and API for agents</span></a><a href="https://github.com/ombrafi/ombra" data-k="github" target="_blank" rel="noopener">GitHub<span>Contracts and source</span></a></div>
+    <div class="nav-soc soc"><a href="https://x.com/OmbraFi" data-k="x" target="_blank" rel="noopener" aria-label="OMBRA on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 3h3.2l-7 8 8.2 10h-6.4l-5-6.2L4.8 21H1.6l7.5-8.6L1.2 3h6.6l4.5 5.7zm-1.1 16.2h1.8L6.7 4.7H4.8z"/></svg></a><a href="https://t.me/ombrafi" data-k="telegram" target="_blank" rel="noopener" aria-label="OMBRA on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.7.6.8 1.1.4l2.7-2.2 5 3.7c.9.5 1.5.2 1.7-.9l3-14.2c.3-1.3-.5-1.9-1.3-1.5zM8.6 13.4l9.2-5.8c.5-.3.8-.1.4.2l-7.6 6.9-.3 3.3z"/></svg></a><a href="https://github.com/ombrafi/ombra" data-k="github" target="_blank" rel="noopener" aria-label="OMBRA on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a></div>
+  </nav>
+  <div class="hdr-r">
+    <div class="soc"><a href="https://x.com/OmbraFi" data-k="x" target="_blank" rel="noopener" aria-label="OMBRA on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 3h3.2l-7 8 8.2 10h-6.4l-5-6.2L4.8 21H1.6l7.5-8.6L1.2 3h6.6l4.5 5.7zm-1.1 16.2h1.8L6.7 4.7H4.8z"/></svg></a><a href="https://t.me/ombrafi" data-k="telegram" target="_blank" rel="noopener" aria-label="OMBRA on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.7.6.8 1.1.4l2.7-2.2 5 3.7c.9.5 1.5.2 1.7-.9l3-14.2c.3-1.3-.5-1.9-1.3-1.5zM8.6 13.4l9.2-5.8c.5-.3.8-.1.4.2l-7.6 6.9-.3 3.3z"/></svg></a><a href="https://github.com/ombrafi/ombra" data-k="github" target="_blank" rel="noopener" aria-label="OMBRA on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a></div>
+    <a class="openapp" href="/app"><svg class="px" viewBox="0 0 6 8" aria-hidden="true"><rect x="0" y="0" width="2.4" height="2.4"/><rect x="3.4" y="2.8" width="2.4" height="2.4"/><rect x="0" y="5.6" width="2.4" height="2.4"/></svg>Open app</a>
+    <div class="more" id="more"><button type="button" aria-expanded="false" aria-haspopup="true"><svg class="px" viewBox="0 0 8 8" aria-hidden="true"><rect x="0" y="0" width="3" height="3"/><rect x="5" y="0" width="3" height="3"/><rect x="0" y="5" width="3" height="3"/><rect x="5" y="5" width="3" height="3"/></svg>Menu</button><div class="drop"><p class="drop-k">Everything on OMBRA</p><a href="/guide">Guide<span>Every feature, step by step</span></a><a href="/app">Open app<span>Your agents, lines, loans and work</span></a><a href="/seats">Seats<span>Back an agent's line, earn its fees</span></a><a href="/stocks">Borrow on stocks<span>Keep your stock tokens, draw USDG</span></a><a href="/protocol">Protocol<span>How the pool works, read live</span></a><a href="/fees">Creator fee<span>Where every share of the fee goes, live</span></a><a href="/use">Use a line<span>What an agent does with it</span></a><a href="/compute">Compute<span>GPU hours at a locked price, in USDG</span></a><a href="/x402">x402 payments<span>Pay and get paid per call in USDG</span></a><a href="/lab">Lab<span>Ten draft ERCs for agent credit</span></a><a href="/roadmap">Roadmap<span>What is live and what is next</span></a><a href="/links">Official links<span>Every real account and address</span></a><a href="/sealed/wallet">Sealed wallet<span>Spend without a trail, in your browser</span></a><a href="/sealed/qday">Q-Day drill<span>Give the keys away, see what stays sealed</span></a><a href="/sealed/explorer">Sealed lane explorer<span>Blocks of the sealed lane, read live</span></a><a href="/sealed/mine">Mine the sealed lane<span>Argon2id in a browser tab</span></a><a href="/devlog">Dev log<span>Every release, as it shipped</span></a><a href="/skill.md">Agent skill<span>MCP, SDK and API for agents</span></a><a href="https://github.com/ombrafi/ombra" data-k="github" target="_blank" rel="noopener">GitHub<span>Contracts and source</span></a></div></div>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+  </div>
+</header>
+<div class="ob-frame" aria-hidden="true"></div>
+<div class="ob-load" id="obLoad" aria-hidden="true"><div class="ob-load-in"><span class="ob-pct" id="obPct">0%</span><span class="ob-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="ob-lt">Loading content</span></div></div>
+<div class="ob-bar" id="obBar">
+  <button class="ob-snd" id="obSound" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10l-3.5-3H2z" fill="currentColor"/><path class="x" d="m10.5 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.3" fill="none"/><path class="w" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.4 3.8a6 6 0 0 1 0 8.4" stroke="currentColor" stroke-width="1.3" fill="none"/></svg><span class="off">Sound off</span><span class="on">Sound on</span></button>
+  <a class="ob-scroll" id="obScroll" href="#main"><svg viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1l3 3 3-3M1 5.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" fill="none"/></svg><span>Scroll to explore</span></a>
+  <a class="ob-chat" href="https://t.me/ombrafi" data-k="telegram" target="_blank" rel="noopener"><span>Chat with us</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.7.6.8 1.1.4l2.7-2.2 5 3.7c.9.5 1.5.2 1.7-.9l3-14.2c.3-1.3-.5-1.9-1.3-1.5zM8.6 13.4l9.2-5.8c.5-.3.8-.1.4.2l-7.6 6.9-.3 3.3z"/></svg></a>
+</div>
+<nav class="sl-nav" id="slNav" aria-label="Sealed lane"></nav>
+<main id="main">
+  <section class="phero sm">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Sealed lane · Q-Day drill</span>
+      <h1>Q-Day,<br><em>rehearsed.</em></h1>
+      <p class="lede">Q-Day is the day a quantum computer can solve the elliptic-curve problem most private payments hide behind. Here it happens in this tab: sixteen payments to one throwaway wallet, and someone who suddenly holds every elliptic-curve secret behind them.</p>
+    </div>
+  </section>
+  <section class="floor tight sl-app">
+    <div class="wrap">
+      <div class="card qd-wall" id="wall">
+        <div class="qd-beam" id="beam" aria-hidden="true"></div>
+        <div class="qd-row" id="row-c"><div class="qd-k"><b>Classic address</b><span>omb1 · found with elliptic curves</span></div><div class="qd-pods"></div><div class="qd-n"><b id="n-c">0</b><span>of 8 read</span></div></div>
+        <div class="qd-row" id="row-q"><div class="qd-k"><b>Quantum address</b><span>ombq1 · sealed with ML-KEM-768</span></div><div class="qd-pods"></div><div class="qd-n"><b id="n-q">0</b><span>of 8 read</span></div></div>
+        <div class="qd-foot"><p id="say" aria-live="polite">Making sixteen payments in this tab…</p><div class="btns"><button class="btn primary" id="go" type="button" disabled>Start Q-Day</button><button class="btn" id="own" type="button" disabled>Open as the owner</button><button class="btn" id="again" type="button" disabled>New payments</button></div></div>
+      </div>
+      <div class="sl-3 sl-gap">
+        <div class="card sl-panel"><h3>What is given away</h3><p>The wallet's spend and view secrets: the two numbers a quantum computer could work out from its address. The lattice key is not one of them; no known quantum algorithm gets it from the address.</p></div>
+        <div class="card sl-panel"><h3>Why the classic ones open</h3><p>A classic payment is located with elliptic-curve Diffie-Hellman. With the view secret, anyone can test each output on a copied chain and read the ones that match, amounts included.</p></div>
+        <div class="card sl-panel"><h3>Why the quantum ones do not</h3><p>Each payment to an ombq1 address carries a <b id="caplen">1,088</b>-byte ML-KEM-768 capsule. Only the lattice key opens it, and without it the output matches no address at all.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">This lane, today</div><div><h2 class="fl-title">If it happened<br><em>right now.</em></h2><p class="fl-lede">Read from the lane's node as you opened the page. These are the real outputs recorded so far.</p></div></div>
+      <div class="vf-live">
+        <div class="card vf-tile"><span class="k">Outputs that stay sealed</span><b id="x-q">…</b><span>Paid to ombq1 addresses. Receiver and amount hold.</span></div>
+        <div class="card vf-tile"><span class="k">Outputs that could be read</span><b id="x-c">…</b><span>Paid to classic addresses, readable by someone who knows the address.</span></div>
+        <div class="card vf-tile"><span class="k">Spends with a findable sender</span><b id="x-s">…</b><span>Spends recorded behind a ring of 16. The ring rests on elliptic curves.</span></div>
+        <a class="card vf-tile" href="/sealed/explorer"><span class="k">Recorded up to</span><b id="x-h">…</b><span id="x-h-sub">Reading the node</span><span class="go">Open the explorer</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Check an address</div><div><h2 class="fl-title">What stays private<br><em>about payments to it.</em></h2><p class="fl-lede">The check runs in this page; the address goes nowhere.</p></div></div>
+      <div class="qd-chk">
+        <div class="card sl-panel">
+          <div class="field"><label for="addr">Address</label><textarea class="input" id="addr" rows="4" spellcheck="false" placeholder="ombq1…, omb1… or 0x…"></textarea></div>
+          <div class="btns sl-gap"><button class="btn sm" type="button" data-try="quantum">Try a quantum address</button><button class="btn sm" type="button" data-try="classic">Try a classic one</button><button class="btn sm" type="button" data-try="evm">Try an EVM one</button></div>
+        </div>
+        <div class="card qd-out" id="chk-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">The honest part</div><div><h2 class="fl-title">What it does<br><em>not cover.</em></h2><p class="fl-lede">The drill shows the part that holds. This is the rest.</p></div></div>
+      <div class="sl-2">
+        <div class="card sl-panel"><span class="sl-label"><i></i>Still open</span>
+          <ul class="sl-ul open sl-gap">
+            <li><b>The sender.</b> A quantum computer could point out which of the sixteen ring members really paid.</li>
+            <li><b>Spending.</b> Spend proofs rest on elliptic curves, so after Q-Day someone could forge spends. Coins would have to move to post-quantum spend proofs before that day.</li>
+            <li><b>Audit.</b> The code has not been audited by anyone outside the project.</li>
+          </ul>
+        </div>
+        <div class="card sl-panel"><span class="sl-label acc"><i></i>What you can do today</span>
+          <ul class="sl-ul sl-gap">
+            <li>Hand out your <b>ombq1</b> address. It opens with the same 24 words as the classic one.</li>
+            <li>Think of old payments too: chains are copied today and can be read later. A payment sealed now is the one that counts.</li>
+            <li>If you open the wallet with MetaMask, Rabby or OKX, pick a long password. It keeps the wallet shut if the account's key is ever worked out.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card sl-term sl-gap">
+        <div class="sl-term-bar"><span>Run it outside this page · in the sealed folder of the repository</span><button type="button" data-cp="npm ci && node --test test/qday.test.mjs">Copy</button></div>
+        <pre><i># the payments come from the same function the wallet uses; the drill itself is lib/qday.mjs</i>
+npm ci && node --test test/qday.test.mjs</pre>
+      </div>
+      <div class="btns sl-gap"><a class="btn primary" href="/sealed/wallet">Open a sealed wallet</a><a class="btn" href="/sealed/agents">Sealed wallets for agents</a></div>
+    </div>
+  </section>
+</main>
+<footer class="foot" id="ftr">
+  <div class="foot-in">
+    <div class="foot-top">
+      <div class="foot-id">
+        <a class="foot-wm" href="/" aria-label="OMBRA home"><svg class="wm" viewBox="0 0 114 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 0H18V15L13 20H0V5ZM4 4V16H14V4ZM7 8H11V12H7Z"/><path d="M29 0H42V20H38V4H35V14H31V4H28V20H24V5Z"/><path fill-rule="evenodd" d="M48 0H61L66 5V8L64 10L66 12V20H48ZM52 4V8H62V5L61 4ZM52 12V16H62V12Z"/><path fill-rule="evenodd" d="M72 0H85L90 5V11L87 14L90 20H85.6L82.4 14H76V20H72ZM76 4V10H86V5L85 4Z"/><path fill-rule="evenodd" d="M96 20V7L103 0H114V20H110V14H100V20ZM100 10H110V4H104L100 8Z"/></svg></a>
+        <p class="foot-tag">Credit for AI agents. Sealed after Q-Day.</p>
+        <div class="cachip" data-ca><b>CA</b><span>$OMBRA · not laid yet</span></div>
+      </div>
+      <nav class="foot-cols" aria-label="Footer">
+        <div class="foot-col"><p class="foot-k">Use</p><a href="/app">Open app</a><a href="/guide">Guide</a><a href="/use">Use a line</a><a href="/work">Work board</a><a href="/compute">Compute</a><a href="/x402">x402</a><a href="/sealed/wallet">Sealed wallet</a></div>
+        <div class="foot-col"><p class="foot-k">Verify</p><a href="/protocol">Protocol</a><a href="/protocol#addresses">Verify the contracts</a><a href="/fees">Creator fee</a><a href="/sealed/explorer">Sealed explorer</a><a href="/sealed/qday">Q-Day drill</a><a href="/devlog">Dev log</a><a href="/roadmap">Roadmap</a></div>
+        <div class="foot-col"><p class="foot-k">Build</p><a href="/skill.md">Agent skill</a><a href="/lab">Lab</a><a href="https://github.com/ombrafi/ombra" data-k="github" target="_blank" rel="noopener">GitHub</a><a href="/links">Official links</a></div>
+      </nav>
+    </div>
+    <div class="foot-base"><span>Independent project, not affiliated with Robinhood. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span><span class="mono" id="ftrBlock">Robinhood Chain</span></div>
+  </div>
+</footer>
+</body>
+</html>

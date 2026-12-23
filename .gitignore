@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+*.log
+*.key
+*.pem
+*.seed
+.DS_Store
+data/
+data-*/
+secrets/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/
+app/contracts/deployments/fork/

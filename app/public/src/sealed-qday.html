@@ -1,0 +1,87 @@
+<!--
+title: Q-Day drill · see which payments stay sealed
+desc: Sixteen real payments made in your browser, then every elliptic-curve secret behind them handed out. Classic payments open; payments to ombq1 addresses, sealed with ML-KEM-768, stay shut.
+css: inner,sealed
+js: sealed/page-qday
+body: p-sealed p-sealed-qday
+path: /sealed/qday
+-->
+<nav class="sl-nav" id="slNav" aria-label="Sealed lane"></nav>
+<main id="main">
+  <section class="phero sm">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Sealed lane · Q-Day drill</span>
+      <h1>Q-Day,<br><em>rehearsed.</em></h1>
+      <p class="lede">Q-Day is the day a quantum computer can solve the elliptic-curve problem most private payments hide behind. Here it happens in this tab: sixteen payments to one throwaway wallet, and someone who suddenly holds every elliptic-curve secret behind them.</p>
+    </div>
+  </section>
+  <section class="floor tight sl-app">
+    <div class="wrap">
+      <div class="card qd-wall" id="wall">
+        <div class="qd-beam" id="beam" aria-hidden="true"></div>
+        <div class="qd-row" id="row-c"><div class="qd-k"><b>Classic address</b><span>omb1 · found with elliptic curves</span></div><div class="qd-pods"></div><div class="qd-n"><b id="n-c">0</b><span>of 8 read</span></div></div>
+        <div class="qd-row" id="row-q"><div class="qd-k"><b>Quantum address</b><span>ombq1 · sealed with ML-KEM-768</span></div><div class="qd-pods"></div><div class="qd-n"><b id="n-q">0</b><span>of 8 read</span></div></div>
+        <div class="qd-foot"><p id="say" aria-live="polite">Making sixteen payments in this tab…</p><div class="btns"><button class="btn primary" id="go" type="button" disabled>Start Q-Day</button><button class="btn" id="own" type="button" disabled>Open as the owner</button><button class="btn" id="again" type="button" disabled>New payments</button></div></div>
+      </div>
+      <div class="sl-3 sl-gap">
+        <div class="card sl-panel"><h3>What is given away</h3><p>The wallet's spend and view secrets: the two numbers a quantum computer could work out from its address. The lattice key is not one of them; no known quantum algorithm gets it from the address.</p></div>
+        <div class="card sl-panel"><h3>Why the classic ones open</h3><p>A classic payment is located with elliptic-curve Diffie-Hellman. With the view secret, anyone can test each output on a copied chain and read the ones that match, amounts included.</p></div>
+        <div class="card sl-panel"><h3>Why the quantum ones do not</h3><p>Each payment to an ombq1 address carries a <b id="caplen">1,088</b>-byte ML-KEM-768 capsule. Only the lattice key opens it, and without it the output matches no address at all.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">This lane, today</div><div><h2 class="fl-title">If it happened<br><em>right now.</em></h2><p class="fl-lede">Read from the lane's node as you opened the page. These are the real outputs recorded so far.</p></div></div>
+      <div class="vf-live">
+        <div class="card vf-tile"><span class="k">Outputs that stay sealed</span><b id="x-q">…</b><span>Paid to ombq1 addresses. Receiver and amount hold.</span></div>
+        <div class="card vf-tile"><span class="k">Outputs that could be read</span><b id="x-c">…</b><span>Paid to classic addresses, readable by someone who knows the address.</span></div>
+        <div class="card vf-tile"><span class="k">Spends with a findable sender</span><b id="x-s">…</b><span>Spends recorded behind a ring of 16. The ring rests on elliptic curves.</span></div>
+        <a class="card vf-tile" href="/sealed/explorer"><span class="k">Recorded up to</span><b id="x-h">…</b><span id="x-h-sub">Reading the node</span><span class="go">Open the explorer</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Check an address</div><div><h2 class="fl-title">What stays private<br><em>about payments to it.</em></h2><p class="fl-lede">The check runs in this page; the address goes nowhere.</p></div></div>
+      <div class="qd-chk">
+        <div class="card sl-panel">
+          <div class="field"><label for="addr">Address</label><textarea class="input" id="addr" rows="4" spellcheck="false" placeholder="ombq1…, omb1… or 0x…"></textarea></div>
+          <div class="btns sl-gap"><button class="btn sm" type="button" data-try="quantum">Try a quantum address</button><button class="btn sm" type="button" data-try="classic">Try a classic one</button><button class="btn sm" type="button" data-try="evm">Try an EVM one</button></div>
+        </div>
+        <div class="card qd-out" id="chk-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">The honest part</div><div><h2 class="fl-title">What it does<br><em>not cover.</em></h2><p class="fl-lede">The drill shows the part that holds. This is the rest.</p></div></div>
+      <div class="sl-2">
+        <div class="card sl-panel"><span class="sl-label"><i></i>Still open</span>
+          <ul class="sl-ul open sl-gap">
+            <li><b>The sender.</b> A quantum computer could point out which of the sixteen ring members really paid.</li>
+            <li><b>Spending.</b> Spend proofs rest on elliptic curves, so after Q-Day someone could forge spends. Coins would have to move to post-quantum spend proofs before that day.</li>
+            <li><b>Audit.</b> The code has not been audited by anyone outside the project.</li>
+          </ul>
+        </div>
+        <div class="card sl-panel"><span class="sl-label acc"><i></i>What you can do today</span>
+          <ul class="sl-ul sl-gap">
+            <li>Hand out your <b>ombq1</b> address. It opens with the same 24 words as the classic one.</li>
+            <li>Think of old payments too: chains are copied today and can be read later. A payment sealed now is the one that counts.</li>
+            <li>If you open the wallet with MetaMask, Rabby or OKX, pick a long password. It keeps the wallet shut if the account's key is ever worked out.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card sl-term sl-gap">
+        <div class="sl-term-bar"><span>Run it outside this page · in the sealed folder of the repository</span><button type="button" data-cp="npm ci && node --test test/qday.test.mjs">Copy</button></div>
+        <pre><i># the payments come from the same function the wallet uses; the drill itself is lib/qday.mjs</i>
+npm ci && node --test test/qday.test.mjs</pre>
+      </div>
+      <div class="btns sl-gap"><a class="btn primary" href="/sealed/wallet">Open a sealed wallet</a><a class="btn" href="/sealed/agents">Sealed wallets for agents</a></div>
+    </div>
+  </section>
+</main>

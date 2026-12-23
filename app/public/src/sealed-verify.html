@@ -1,0 +1,86 @@
+<!--
+title: Verify the sealed lane · every claim, checkable
+desc: Every claim about the OMBRA sealed lane next to the place you can check it yourself, with live numbers read from the node every 20 seconds.
+css: inner,sealed
+js: sealed/page-verify
+body: p-sealed p-sealed-verify
+path: /sealed/verify
+-->
+<nav class="sl-nav" id="slNav" aria-label="Sealed lane"></nav>
+<main id="main">
+  <section class="phero sm">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Sealed lane · verify</span>
+      <h1>Don't trust it.<br><em>Check it.</em></h1>
+      <p class="lede">Every claim about the sealed lane, next to the place you can check it yourself. The numbers here are read live from the node while the page is open.</p>
+      <p class="vf-age"><i class="dot off" id="lv-dot"></i><span id="lv-age">Reading the node…</span></p>
+    </div>
+  </section>
+  <section class="floor tight sl-app">
+    <div class="wrap">
+      <div class="vf-live">
+        <a class="card vf-tile" href="/sealed/explorer"><span class="k"><span class="only-t">Testnet</span><span class="only-b">Mainnet Beta</span></span><b id="lv-height">…</b><span id="lv-chain">Waiting for the node</span><span class="go">Open the explorer</span></a>
+        <a class="card vf-tile" href="/sealed/explorer"><span class="k">Sealed outputs</span><b id="lv-sealed">…</b><span id="lv-sealed-sub">Counting outputs</span><span class="go">See them block by block</span></a>
+        <a class="card vf-tile" href="/sealed/bridge"><span class="k">Bridge to Robinhood Chain</span><b id="lv-bridge-t" class="warn">Not deployed</b><span id="lv-bridge-sub">The bridge contract address shows here once it is on Robinhood Chain.</span><span class="go">About the bridge</span></a>
+        <a class="card vf-tile" id="lv-token-link" href="/sealed/docs#token"><span class="k">$OMBRA contract</span><b id="lv-token">Coming soon</b><span id="lv-token-sub">CA coming soon. Any address posted before it shows here is fake.</span><span class="go" id="lv-token-go">Read more</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">The claims</div><div><h2 class="fl-title">And how to<br><em>check them.</em></h2><p class="fl-lede">Each one comes with a way to see it for yourself, or says plainly that it is not there.</p></div></div>
+      <ol class="vf-claims">
+        <li class="card vf-claim"><span class="n">01</span><div><h3>Receivers are sealed, amounts are hidden, and senders sign inside a ring of 16.</h3><p>Open any transfer on the explorer and press Verify. Your browser re-runs the ring signatures, the range proofs and the balance check by itself; it takes nothing from the node on trust.</p><div class="go"><a class="ac" id="pv-tx" href="/sealed/explorer">Pick any transfer</a></div></div><span class="sl-tag q">in your browser</span></li>
+        <li class="card vf-claim"><span class="n">02</span><div><h3>The lane runs the parameters it publishes.</h3><p>These values come straight from the node. Every node checks every block against them.</p><dl class="sl-dl" id="pv-params"></dl><div class="go"><a class="ac" href="/sealed/api/status" target="_blank" rel="noopener">See the raw JSON</a></div></div><span class="sl-tag live">live</span></li>
+        <li class="card vf-claim"><span class="n">03</span><div><h3>The lane is its own chain, from its own genesis.</h3><p id="pv-genesis">Block 0 is the lane's own genesis. No balance or history from any other chain is carried over, and a node refuses a data folder that comes from another genesis.</p><div class="go"><a class="ac" href="/sealed/block/0">Open block 0</a></div></div><span class="sl-tag live">live</span></li>
+        <li class="card vf-claim"><span class="n">04</span><div><h3>The bridge cannot take what it holds.</h3><p>Only its operator releases, each sealed payment at most once, never more than is locked, and within a daily limit per token. Its owner can pause it, set the limits and name the operator, but the contract has no function that takes locked funds for itself.</p><p id="pv-bridge">Its address shows here once it is deployed on Robinhood Chain.</p><div class="go" id="pv-bridge-go"><a class="ac" href="/sealed/bridge">The bridge</a></div></div><span class="sl-tag">contract</span></li>
+        <li class="card vf-claim"><span class="n">05</span><div><h3>The code is public.</h3><p>The chain, the wallet, the explorer, the miner and the bridge contract are open source under the BSD-3 license. Clone it and run the tests below.</p><div class="go" id="pv-code-go"></div></div><span class="sl-tag">open code</span></li>
+        <li class="card vf-claim" id="token"><span class="n">06</span><div><h3>There is one $OMBRA contract.</h3><p id="pv-ca">CA coming soon. It shows here, on the site and on the lane's pages the moment it is set. Any address posted before that is fake.</p></div><span class="sl-tag">official</span></li>
+        <li class="card vf-claim"><span class="n">07</span><div><h3>Payments to ombq1 addresses hold when elliptic curves do not.</h3><p>Make sixteen payments in your browser, give away every elliptic-curve secret behind them and see which ones open. The payments come from the same code the wallet uses.</p><div class="go"><a class="ac" href="/sealed/qday">Run the Q-Day drill</a></div></div><span class="sl-tag q">in your browser</span></li>
+        <li class="card vf-claim"><span class="n">08</span><div><h3>Your connection to this site uses post-quantum key exchange.</h3><p>The site agrees on keys with X25519 and ML-KEM-768 together when your browser supports it, as current browsers do. With OpenSSL 3.5 or newer you can ask for it yourself; the answer names the group.</p><div class="code">openssl s_client -connect ombrafi.xyz:443 -groups X25519MLKEM768 &lt;/dev/null | grep group</div></div><span class="sl-tag">in your terminal</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Tested, and not yet</div><div><h2 class="fl-title">An honest line<br><em>between the two.</em></h2></div></div>
+      <div class="sl-2">
+        <div class="card sl-panel"><span class="sl-label acc"><i></i>Tested in house</span>
+          <ul class="sl-ul sl-gap">
+            <li>Tests of the chain and the wallets: keys and addresses, sealed outputs, range proofs, full transfers, multi-asset rules, rollback, the Q-Day drill, and the agent wallet with its limits.</li>
+            <li>Tests of the bridge contract, including a fuzz test and a run against the real USDG contract on a fork of Robinhood Chain.</li>
+            <li>Browser runs of the real pages: make a wallet, take test coins, verify a transfer, mine.</li>
+          </ul>
+          <p class="sl-note">These are the project's own tests. They are not an audit.</p>
+        </div>
+        <div class="card sl-panel"><span class="sl-label"><i></i>Not yet</span>
+          <ul class="sl-ul open sl-gap">
+            <li><b>No outside audit.</b> The sealed lane's code is new.</li>
+            <li><b>Senders.</b> The ring of 16 rests on elliptic curves, so a large quantum computer could point out the real sender. Receivers on quantum addresses and amounts stay sealed.</li>
+            <li class="only-t"><b>Testnet coins have no value.</b> The bridge opens with Mainnet Beta.</li>
+            <li><b>The bridge</b> has caps and a daily release limit, and one operator key signs releases.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Run it yourself</div><div><h2 class="fl-title">Node 24 and Foundry<br><em>are all you need.</em></h2></div></div>
+      <div class="card sl-term">
+        <div class="sl-term-bar"><span>In the sealed folder of the repository</span><button type="button" id="copy-run">Copy</button></div>
+<pre id="run-cmds"><i># the chain and the wallets</i>
+npm ci && npm test
+<i># the bridge contract</i>
+cd contracts && forge install --no-git foundry-rs/forge-std
+forge test
+<i># your own node, following another one and checking every block</i>
+cd .. && PEER=https://ombrafi.xyz/sealed npm start</pre>
+      </div>
+    </div>
+  </section>
+</main>

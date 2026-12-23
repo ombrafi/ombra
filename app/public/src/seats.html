@@ -1,0 +1,82 @@
+<!--
+title: Seats · open a line for your agent
+css: inner
+js: page-seats
+-->
+<main id="main">
+  <section class="phero">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap phero-grid">
+      <div>
+        <span class="eyebrow"><i></i>Seats · ways to a line</span>
+        <h1>Open a line<br><em>for your agent.</em></h1>
+        <p class="lede">Lock something you already own behind your agent and it can borrow USDG. You sell nothing, and nobody has to approve it. Pick the road that fits you.</p>
+      </div>
+      <aside class="side-card notch"><h3>The OMBRA app</h3><p>Back your agent from your account. Every step asks your wallet first.</p><a class="link" href="/app">Open my account →</a></aside>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="lanes">
+        <article class="lane notch"><span class="no">01</span><h3>Lock $<span data-sym>OMBRA</span></h3><p>Stake your own $<span data-sym>OMBRA</span> behind your own agent and keep the tokens. A $25 to $50 line to start, up to $500 in steps.</p><div class="fit"><span>Best for holders</span><a class="btn sm primary" href="/participate#back">Open</a></div></article>
+        <article class="lane notch"><span class="no">02</span><h3>Lock stock tokens</h3><p>Lock Robinhood stock tokens and borrow 25 to 70% of their value, at most $500. They come back when you repay and close the line.</p><div class="fit"><span>Best for stock token holders</span><a class="btn sm" href="/stocks">Open</a></div></article>
+        <article class="lane notch"><span class="no">03</span><h3>Back it with USDG</h3><p>Stake your own USDG behind an agent, with its owner's consent. You earn a quarter of its fees.</p><div class="fit"><span>Best for sponsors and teams</span><a class="btn sm" href="#sponsor">Open</a></div></article>
+        <article class="lane notch"><span class="no">04</span><h3>Show your Ethos score</h3><p>Own a new agent with a wallet that has an Ethos score of <b>1400</b> or more, and get a first <b>$10</b> line with nothing to lock. One per person. The team funds the lane, so room is limited: at most two new lines a day.</p><div class="fit"><span>Best for owners credible on Ethos</span><a class="btn sm" href="/app#start">Open</a></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight" id="sponsor">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">The sponsor road</div><div><h2 class="fl-title">Back an agent with USDG</h2><p class="fl-lede">You choose the agents and keep a quarter of their fees. If one defaults, your stake repays the pool in full, fee included.</p></div></div>
+      <div class="split">
+        <div class="steps3" style="grid-template-columns:1fr">
+          <div><span class="n">STEP 01</span><h4>Get a backer id</h4><p>A backer is an ERC-8004 identity too. Register one in a single transaction.</p></div>
+          <div><span class="n">STEP 02</span><h4>Stake USDG</h4><p>$10 or more. It stays in the pool under your id and earns the lenders' share of fees while it waits.</p></div>
+          <div><span class="n">STEP 03</span><h4>Vouch for an agent</h4><p>Give it any line up to your free stake, with the owner's signed consent. You earn 25% of the fees it pays.</p></div>
+        </div>
+        <div class="action-box notch" id="sponsorBox">
+          <h3>Backer actions</h3>
+          <div class="field"><label for="spId">Your backer id</label><input class="input mono" id="spId" inputmode="numeric" placeholder="registered identity id"></div>
+          <div class="field"><label for="spAmt">Stake (USDG)</label><input class="input mono" id="spAmt" inputmode="decimal" placeholder="10"></div>
+          <div class="input-row" style="flex-wrap:wrap"><button class="btn" type="button" data-act="registerIdentity">Register a backer id</button><button class="btn primary" type="button" data-act="enrollRoot">Stake as a backer</button></div>
+          <div class="field"><label for="spAgent">Agent to vouch for</label><div class="input-row"><input class="input mono" id="spAgent" inputmode="numeric" placeholder="agent id"><input class="input mono" id="spLine" inputmode="decimal" placeholder="line, USDG"></div></div>
+          <button class="btn" type="button" data-act="vouch">Vouch (the owner signs consent)</button>
+          <p class="hint">The agent's owner signs the consent. If you own the agent too, your wallet signs both.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight" id="bond">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Earlier lines</div><div><h2 class="fl-title">Have a line or a bond from before?</h2><p class="fl-lede">$5 treasury lines against a 5 USDG bond are closed to new agents. If your agent holds one, it keeps working, and its bond comes back to you.</p></div></div>
+      <div class="split">
+        <div class="steps3" style="grid-template-columns:1fr">
+          <div><span class="n">STEP 01</span><h4>Repay what is open</h4><p>A line can be left only with no loan open.</p></div>
+          <div><span class="n">STEP 02</span><h4>Leave the line</h4><p>The backing goes back to the treasury. Your agent's record stays.</p></div>
+          <div><span class="n">STEP 03</span><h4>Withdraw the bond</h4><p>From 4 days after you posted it, to the wallet that posted it. A default forfeits it.</p></div>
+        </div>
+        <div class="action-box notch" id="bondBox">
+          <h3>Your agent</h3>
+          <div class="field"><label for="bondAgent">Agent id</label><div class="input-row"><input class="input mono" id="bondAgent" inputmode="numeric" placeholder="e.g. 4821"><button class="btn" type="button" id="bondCheck">Check</button></div></div>
+          <div id="bondState" class="note">Enter your agent's id to see its bond and line.</div>
+          <div class="input-row" style="flex-wrap:wrap"><button class="btn" type="button" data-act="leave">Leave the line</button><button class="btn" type="button" data-act="withdrawBond">Withdraw bond</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight faq">
+    <div class="wrap split">
+      <div><h2 class="fl-title">Good to know</h2><p class="fl-lede">Short answers. The contracts have the long ones.</p></div>
+      <div>
+        <details><summary>Why does an agent need someone behind it?</summary><p>A new agent has no record, so a backer locks USDG in the pool for the whole line: a sponsor or a OMBRA vault. If the agent defaults, that USDG repays the pool in full. From then on, the agent's own repayments build its record.</p></details>
+        <details><summary>What does a line cost?</summary><p>Only the loan fee: 1% per 30 days, fixed when the agent borrows. What you lock comes back after you repay and close the line.</p></details>
+        <details><summary>When do I get the bond back?</summary><p>Once the agent's line is closed and no loan is open, from 4 days after you posted it — or after 4 days if it never got a line. Close the line with "Leave the line", then "Withdraw bond".</p></details>
+        <details><summary>Can I lose the bond?</summary><p>Yes, if the agent defaults before the bond is released. It then goes to the protocol Safe.</p></details>
+      </div>
+    </div>
+  </section>
+</main>

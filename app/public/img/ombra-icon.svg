@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#0b1d4d"/><stop offset=".55" stop-color="#04102e"/><stop offset="1" stop-color="#020817"/></linearGradient>
+<radialGradient id="gl" cx=".5" cy=".52" r=".46"><stop offset="0" stop-color="#2f7bff" stop-opacity=".6"/><stop offset=".6" stop-color="#2f7bff" stop-opacity=".12"/><stop offset="1" stop-color="#2f7bff" stop-opacity="0"/></radialGradient>
+<linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcd3ff"/></linearGradient>
+<filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+<path d="M80 0H512V432L432 512H0V80Z" fill="url(#bg)"/>
+<rect x="0" y="0" width="512" height="512" fill="url(#gl)" clip-path="url(#c)"/>
+<clipPath id="c"><path d="M80 0H512V432L432 512H0V80Z"/></clipPath>
+<path d="M226.0 232.0 L286.0 232.0 L286.0 292.0 L226.0 292.0 Z" fill="#4c8dff" filter="url(#b)"/>
+<path fill-rule="evenodd" d="M196.0 112.0 L391.0 112.0 L391.0 337.0 L316.0 412.0 L121.0 412.0 L121.0 187.0 Z M181.0 172.0 L181.0 352.0 L331.0 352.0 L331.0 172.0 Z" fill="url(#ink)"/>
+<path d="M226.0 232.0 L286.0 232.0 L286.0 292.0 L226.0 292.0 Z" fill="#5c9bff"/>
+</svg>

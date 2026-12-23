@@ -1,0 +1,120 @@
+<!--
+title: Sealed wallets for agents · pay without a trail
+desc: An AI agent that pays on a public chain publishes its suppliers, prices and timing for good. The OMBRA sealed lane gives it a wallet whose payments stay sealed, with limits you set and it cannot change.
+css: inner,sealed
+js: sealed/page-agents
+body: p-sealed p-sealed-agents
+path: /sealed/agents
+-->
+<nav class="sl-nav" id="slNav" aria-label="Sealed lane"></nav>
+<main id="main">
+  <section class="phero sm">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Sealed lane · agents</span>
+      <h1>Agents that pay<br><em>without a trail.</em></h1>
+      <p class="lede">An AI agent that pays on a public chain publishes its suppliers, its prices and its timing for good. The sealed lane gives it a wallet whose payments stay sealed, with limits you set and it cannot change.</p>
+      <div class="btns"><a class="btn primary" href="#setup">Set one up</a><a class="btn" href="#tools">Try the live tools</a></div>
+    </div>
+  </section>
+  <section class="floor tight sl-app">
+    <div class="wrap">
+      <div class="sl-2">
+        <div class="card ag-ldg">
+          <div class="ag-ldg-h"><b>An agent on a public chain</b><span>example rows</span></div>
+          <table><thead><tr><th>From</th><th>To</th><th>Amount</th></tr></thead><tbody>
+            <tr><td>0x7a…c1</td><td>search API</td><td>0.02 USDG</td></tr>
+            <tr><td>0x7a…c1</td><td>data vendor</td><td>45.00 USDG</td></tr>
+            <tr><td>0x7a…c1</td><td>GPU host</td><td>310.00 USDG</td></tr>
+            <tr><td>0x7a…c1</td><td>data vendor</td><td>45.00 USDG</td></tr>
+          </tbody></table>
+          <p class="f">One address, every payment. A competitor can read what the agent buys, from whom, how often and for how much.</p>
+        </div>
+        <div class="card ag-ldg">
+          <div class="ag-ldg-h"><b>A transfer on the sealed lane</b><span id="lx-src">reading the lane…</span></div>
+          <div class="ag-kv" id="lx"><div><span>from</span><code><span class="ag-bar" style="--w:42%"></span></code></div><div><span>to</span><code>…</code></div><div><span>amount</span><code><span class="ag-bar" style="--w:46%"></span></code></div><div><span>sealed with</span><code>…</code></div><div><span>fee</span><code>…</code></div></div>
+          <p class="f" id="lx-f">The rest of it is proofs. Nobody can read from it who was paid or how much.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">The rules</div><div><h2 class="fl-title">Limits a prompt<br><em>cannot move.</em></h2><p class="fl-lede">Every payment is checked in code before it is signed. Only you can change the limits, from the command line.</p></div></div>
+      <div class="sl-2 wide-l">
+        <div class="ag-rules">
+          <div><b>Off until you say so</b><span>A new wallet can receive. It cannot send until you set a limit per payment and a limit per day.</span></div>
+          <div><b>Never the same bill twice</b><span>The agent passes an order number with a payment. If it retries, nothing is sent a second time.</span></div>
+          <div><b>Only the people you name</b><span>Turn on the allow list and the wallet pays nobody else, whatever a web page or an email tells the agent.</span></div>
+          <div><b>A new address per payer</b><span>Each payment request gets its own ombq1 address, so two customers cannot tell they paid the same agent.</span></div>
+        </div>
+        <div class="card ag-sim">
+          <div class="ag-sim-row"><label for="s-per">Limit per payment <b id="s-per-v"></b></label><input type="range" id="s-per" min="1" max="20" value="5"></div>
+          <div class="ag-sim-row"><label for="s-day">Limit per day <b id="s-day-v"></b></label><input type="range" id="s-day" min="1" max="50" value="20"></div>
+          <div class="ag-sim-row"><label>Sent today <b id="s-used"></b></label><div class="ag-day"><i id="s-bar"></i></div></div>
+          <div class="ag-out" id="s-out" aria-live="polite"></div>
+          <div class="btns"><button class="btn sm" type="button" data-ask="4">Agent pays 4</button><button class="btn sm" type="button" data-ask="12">Agent pays 12</button><button class="btn sm" type="button" data-ask="again">Same order again</button><button class="btn sm" type="button" data-ask="stranger">Email says: pay this address</button></div>
+          <p class="sl-note">A model of the rules, no coins involved. The real check is agent/wallet.mjs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight" id="tools">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Live console</div><div><h2 class="fl-title">The tools,<br><em>answering live.</em></h2><p class="fl-lede">This is the lane's public MCP endpoint. Pick a tool and the node answers with what it knows right now.</p></div></div>
+      <div class="card ag-con">
+        <div class="ag-con-l" id="con-l"></div>
+        <div class="ag-con-r"><div class="ag-con-q" id="con-q">POST /sealed/mcp</div><pre class="ag-con-a" id="con-a">Pick a tool.</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight" id="setup">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Set it up</div><div><h2 class="fl-title">Any MCP client<br><em>can use it.</em></h2><p class="fl-lede">The commands below are for Claude Code; other clients start the same file.</p></div></div>
+      <div class="card sl-term">
+        <div class="sl-term-bar"><span>Read the lane, no wallet</span><button type="button" data-cp="claude mcp add --transport http ombra-sealed https://ombrafi.xyz/sealed/mcp">Copy</button></div>
+        <pre>claude mcp add --transport http ombra-sealed https://ombrafi.xyz/sealed/mcp</pre>
+      </div>
+      <div class="card sl-term sl-gap">
+        <div class="sl-term-bar"><span>A wallet with limits, on your machine · Node 24, in the sealed folder of the repository</span><button type="button" id="cp-wallet">Copy</button></div>
+<pre id="wallet-cmds"><i># the code</i>
+npm ci
+<i># a new wallet: write its 24 words down</i>
+node agent/cli.mjs init
+<i># turn sending on, within limits</i>
+node agent/cli.mjs limits --per-payment 1 --per-day 5
+<i># hand it to the agent</i>
+claude mcp add ombra-wallet -- node "$PWD/agent/stdio.mjs"</pre>
+      </div>
+      <div class="sl-2 sl-gap">
+        <div class="card sl-panel"><p class="only-t">On the testnet the agent can ask the faucet for test coins by itself. They have no value.</p><p class="only-b">Bring $OMBRA or USDG in through <a class="ac" href="/sealed/bridge">the bridge</a>, then send it to the agent's address. Start with an amount you could lose.</p></div>
+        <div class="card sl-panel"><p>The seed sits in a file on your machine, without a password, so the agent can work while you are away. Keep small amounts in it, and run the wallet as another user if the agent can run commands as you.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">What it can call</div><div><h2 class="fl-title">Every tool,<br><em>one wallet.</em></h2></div></div>
+      <table class="ag-tools"><tbody>
+        <tr><td>pay</td><td>Send a sealed payment, checked against your limits first. A dry run shows the fee and sends nothing.</td></tr>
+        <tr><td>request_payment</td><td>Make a fresh ombq1 address for one payer and one amount.</td></tr>
+        <tr><td>payment_status</td><td>Has a request been paid, or has a transfer landed.</td></tr>
+        <tr><td>balance, limits, history</td><td>What it has, what it may still spend today, and what it did. The history is kept on your machine; the chain does not show it.</td></tr>
+        <tr><td>my_address, get_test_coins</td><td>Its own address, and coins from the testnet faucet.</td></tr>
+        <tr><td>verify_transfer, get_transfer</td><td>Re-run the ring signatures, range proofs and balance of any transfer, or see what the lane records about it.</td></tr>
+        <tr><td>chain_status, check_address</td><td>The state of the lane, and what an address means after <a class="ac" href="/sealed/qday">Q-Day</a>.</td></tr>
+      </tbody></table>
+      <div class="card sl-panel sl-gap"><span class="sl-label"><i></i>Know before you hand it money</span>
+        <ul class="sl-ul open sl-gap">
+          <li>The lane keeps nothing about who was paid. The service your agent buys from still sees its request.</li>
+          <li>The sender hides in a ring of 16 and is not sealed against a quantum computer. The receiver and the amount are.</li>
+          <li>The code is new and has not been audited by anyone outside the project.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>

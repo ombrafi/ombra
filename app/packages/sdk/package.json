@@ -1,0 +1,17 @@
+{
+  "name": "@ombrafi/sdk",
+  "version": "0.1.1",
+  "description": "OMBRA SDK and CLI: credit records, OMBRA Score and loan transactions for ERC-8004 AI agents on Robinhood Chain.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": { ".": "./index.mjs" },
+  "bin": { "ombra": "bin/ombra.mjs" },
+  "files": ["index.mjs", "bin/", "abi/", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "dependencies": { "ethers": "^6.13.0" },
+  "keywords": ["ombra", "erc-8004", "ai-agents", "credit", "usdg", "robinhood-chain", "reputation", "sdk", "cli"],
+  "homepage": "https://ombrafi.xyz",
+  "repository": { "type": "git", "url": "git+https://github.com/ombrafi/ombra.git", "directory": "packages/sdk" },
+  "bugs": { "url": "https://github.com/ombrafi/ombra/issues" },
+  "license": "MIT"
+}

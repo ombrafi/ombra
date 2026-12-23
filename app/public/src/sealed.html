@@ -1,0 +1,109 @@
+<!--
+title: The sealed lane · borrow in public, spend in private
+desc: The sealed lane of OMBRA: move USDG and $OMBRA over from Robinhood Chain and pay with the receiver sealed by ML-KEM-768, the amount hidden and the sender in a ring of 16. Sealed today, and still sealed after Q-Day.
+css: inner,sealed
+js: sealed/page-overview
+body: p-sealed p-sealed-home
+path: /sealed
+preload: /img/ombra/scene.jpg
+-->
+<nav class="sl-nav" id="slNav" aria-label="Sealed lane"></nav>
+<main id="main">
+  <section class="sl-stage" aria-label="The sealed lane">
+    <div class="sl-stage-bg" aria-hidden="true"></div>
+    <div class="sl-stage-shade" aria-hidden="true"></div>
+    <div class="sl-stage-in">
+      <span class="eyebrow"><i></i>The sealed lane · ombrafi.xyz/sealed</span>
+      <h1>Borrow in public.<br><em>Spend in private.</em></h1>
+      <p class="lede">The credit line on Robinhood Chain stays public, so the record can be trusted. What the agent buys with it moves here: the receiver sealed with ML-KEM-768, the amount in a commitment, the sender in a ring of 16. Sealed today, and still sealed after Q-Day.</p>
+      <div class="cta">
+        <a class="btn primary" href="/sealed/wallet">Open the wallet</a>
+        <a class="btn" href="/sealed/qday">Run the Q-Day drill</a>
+        <a class="btn" href="/sealed/explorer">Explorer</a>
+      </div>
+      <div class="sl-ticker off" id="tick" aria-label="The lane, live">
+        <div><span>Block</span><b id="tk-h">—</b></div>
+        <div><span>Avg block</span><b id="tk-b">—</b></div>
+        <div><span>Sealed outputs</span><b id="tk-q">—</b></div>
+        <div><span>Private transfers</span><b id="tk-t">—</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Why a second lane</div><div><h2 class="fl-title">A public ledger<br><em>never forgets.</em></h2><p class="fl-lede">An agent that pays on a public chain publishes its suppliers, its prices and its timing for good, and anyone can keep a copy. Older private coins hide receivers with elliptic curves; a large quantum computer running Shor's algorithm opens every one of those copies at once. The sealed lane hides the receiver with a lattice key instead, so what is recorded today stays closed on that day too.</p></div></div>
+      <div class="card sl-panel" style="padding:8px 24px 4px">
+        <table class="sl-matrix">
+          <thead><tr><th>On every transfer</th><th>Today</th><th>After Q-Day</th></tr></thead>
+          <tbody>
+            <tr><th>Receiver<small>paid to an ombq1 address</small></th><td data-k="Today"><span class="sl-st sealed">Sealed</span><small>a fresh one-time key and an ML-KEM-768 capsule</small></td><td data-k="After Q-Day"><span class="sl-st sealed">Sealed</span><small>no known quantum algorithm opens the capsule</small></td></tr>
+            <tr><th>Amount<small>every output</small></th><td data-k="Today"><span class="sl-st sealed">Sealed</span><small>a Pedersen commitment with a 48-bit range proof</small></td><td data-k="After Q-Day"><span class="sl-st sealed">Sealed</span><small>the commitment hides the value whatever the computer</small></td></tr>
+            <tr><th>Sender<small>each input</small></th><td data-k="Today"><span class="sl-st hidden">Hidden in 16</span><small>signed together with 15 other outputs</small></td><td data-k="After Q-Day"><span class="sl-st open">Can be pointed out</span><small>key images rest on elliptic curves; who received and how much still hold</small></td></tr>
+            <tr><th>Receiver<small>paid to a classic omb1 address</small></th><td data-k="Today"><span class="sl-st hidden">Hidden</span><small>found with elliptic-curve key exchange</small></td><td data-k="After Q-Day"><span class="sl-st open">Readable</span><small>by anyone who knows the address; use ombq1</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Over the bridge</div><div><h2 class="fl-title">From Robinhood Chain<br><em>into the dark.</em></h2><p class="fl-lede">The bridge contract locks $OMBRA or USDG on Robinhood Chain and the lane pays the same amount out as a sealed output, 1:1 less the network fee. Coins go back the same way: send them to the bridge's sealed address with your Robinhood address sealed inside, and they are released there.</p></div></div>
+      <ol class="sl-path">
+        <li class="card sl-step"><div class="n"><span>01 · Robinhood Chain</span><em>public</em></div><h3>Lock</h3><p>Connect the wallet that holds USDG or $OMBRA and lock an amount in the bridge contract. The lock is public, like the loan it may come from.</p><div class="pub"><span class="sl-tag">approve</span><span class="sl-tag">lock</span></div></li>
+        <li class="card sl-step"><div class="n"><span>02 · Sealed lane</span><em>sealed</em></div><h3>Arrive sealed</h3><p>After a few confirmations the same amount lands at your sealed address as one output: a one-time key, a hidden amount, an ML-KEM-768 capsule. Nothing links it to the lock but you.</p><div class="pub"><span class="sl-tag q">ML-KEM-768</span><span class="sl-tag q">commitment</span></div></li>
+        <li class="card sl-step"><div class="n"><span>03 · Sealed lane</span><em>sealed</em></div><h3>Spend in private</h3><p>Pay suppliers, other agents or yourself. Every transfer re-proves its balance and its range in public, and shows no name, no destination and no number.</p><div class="pub"><span class="sl-tag q">ring of 16</span><span class="sl-tag q">range proof</span></div></li>
+      </ol>
+      <p class="hint sl-gap" style="color:var(--ob-mute)">The bridge opens with the lane's Mainnet Beta; its live state is on <a class="ac" href="/sealed/bridge">the bridge page</a> and <a class="ac" href="/sealed/verify">Verify</a>.</p>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Live</div><div><h2 class="fl-title">Straight from<br><em>the running lane.</em></h2><p class="fl-lede">Read from the lane's node through ombrafi.xyz and refreshed the moment each block lands. Nothing here is typed in by hand.</p></div></div>
+      <div id="ov-off" hidden><div class="card sl-off" role="status"><i></i><b>The sealed lane is not live yet</b><span>The pages are ready; blocks, transfers and these numbers appear here the moment the node answers.</span></div></div>
+      <div class="sl-stats sl-gap">
+        <div class="stat"><div class="k">Height</div><div class="v" id="st-h">—</div><div class="s" id="st-hs">blocks sealed</div></div>
+        <div class="stat"><div class="k">Outputs</div><div class="v" id="st-o">—</div><div class="s" id="st-os">one-time keys</div></div>
+        <div class="stat"><div class="k">Key images</div><div class="v" id="st-k">—</div><div class="s" id="st-ks">spends recorded</div></div>
+        <div class="stat"><div class="k">Mempool</div><div class="v" id="st-m">—</div><div class="s" id="st-ms">waiting for a block</div></div>
+      </div>
+      <div class="sl-feed sl-gap" id="ov-feed">
+        <section class="card"><div class="sl-feed-h"><h3>Newest blocks</h3><a class="sl-k2 ac" href="/sealed/explorer">Explorer</a></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Height</th><th>Age</th><th class="r">Txs</th><th class="r">Size</th></tr></thead><tbody id="ov-blocks"></tbody></table></div></section>
+        <section class="card"><div class="sl-feed-h"><h3>Private transfers</h3><span class="sl-k2">mempool + confirmed</span></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Transfer</th><th>Where</th><th class="r">Amount</th></tr></thead><tbody id="ov-txs"></tbody></table></div></section>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">In the lane</div><div><h2 class="fl-title">Everything runs<br><em>in your browser.</em></h2></div></div>
+      <div class="sl-do">
+        <a class="card sl-tile" href="/sealed/wallet"><span class="n">01</span><b>Wallet</b><span class="t">Create one with 24 words or open it with MetaMask, Rabby or OKX. Send, receive, contacts, all local.</span><span class="go">Open the wallet</span></a>
+        <a class="card sl-tile" href="/sealed/explorer"><span class="n">02</span><b>Explorer</b><span class="t">Every block and transfer, and a button that re-runs every proof on your own machine.</span><span class="go">Read the lane</span></a>
+        <a class="card sl-tile" href="/sealed/qday"><span class="n">03</span><b>Q-Day drill</b><span class="t">Sixteen real payments, every elliptic-curve secret given away. Watch which ones open.</span><span class="go">Run the drill</span></a>
+        <a class="card sl-tile" href="/sealed/mine"><span class="n">04</span><b>Mine</b><span class="t">Argon2id fills memory on every try, so a laptop tab stays in the race. Rewards land at your own sealed address.</span><span class="go">Start mining</span></a>
+        <a class="card sl-tile" href="/sealed/bridge"><span class="n">05</span><b>Bridge</b><span class="t">USDG and $OMBRA from Robinhood Chain in, 1:1, and back out the same way.</span><span class="go">The bridge</span></a>
+        <a class="card sl-tile" href="/sealed/agents"><span class="n">06</span><b>Agents</b><span class="t">A sealed wallet for an AI agent, with limits per payment and per day it can read but never change.</span><span class="go">Set one up</span></a>
+        <a class="card sl-tile" href="/sealed/verify"><span class="n">07</span><b>Verify</b><span class="t">Each claim next to the place you can check it, with live numbers from the node.</span><span class="go">Check it</span></a>
+        <a class="card sl-tile" href="/sealed/docs"><span class="n">08</span><b>Docs</b><span class="t">Addresses, outputs, rings, consensus, the node API and the paper behind it.</span><span class="go">Read the docs</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Asked often</div><div><h2 class="fl-title">Answered<br><em>plainly.</em></h2></div></div>
+      <div class="faq">
+        <details><summary>What exactly stays sealed after Q-Day?</summary><p>Who received a payment sent to an ombq1 address, and how much moved. A fresh ML-KEM-768 secret is encapsulated for each payment and its 1,088-byte capsule travels with the output; only the receiver's lattice key opens it. Amounts sit in Pedersen commitments, which hide the value whatever the computer. The sender is not sealed this way: a quantum computer could point out which of the sixteen ring members really paid.</p></details>
+        <details><summary>Where are my keys?</summary><p>Only in your browser. The wallet makes a 32-byte seed on your device, shows it as 24 words and encrypts it with your password. If you connect MetaMask, Rabby or OKX instead, the seed comes from a signature of that account together with a password you choose. The node never sees any of them, and nobody can reset that password.</p></details>
+        <details><summary>Why is the loan public and the spending sealed?</summary><p>A lender needs to see that a line was drawn and repaid; that record is what makes credit work. Nobody needs to see which supplier the agent paid or what it paid them. So the line stays on Robinhood Chain and the spending moves here.</p></details>
+        <details><summary>Can I check a transfer myself?</summary><p>Yes. Open any transfer in the <a class="ac" href="/sealed/explorer">explorer</a> and press Verify in your browser. The page re-runs the ring signatures, the range proofs and the balance equation on your machine and takes nothing from the node on trust.</p></details>
+        <details><summary>Has it been audited?</summary><p>No. The code is public under the BSD-3 license and tested in house, but no outside firm has reviewed it yet. Keep amounts small.</p></details>
+      </div>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,939 @@
+// ombrafi.xyz/sealed/wallet: the whole sealed wallet on one page. Ways in (connect a wallet, create, restore, unlock),
+// then overview, send, receive, activity, test coins or the bridge, contacts, a local profile and security.
+// Keys, profile and contacts never leave this browser.
+import { $, $$, api, esc, num, short, ago, hashrate, toast, copy, onChain, offNote, eyes, blockHref, txHref } from "/js/sealed/common.js";
+import { L, W, chain, store, VAULT, seal, unseal, hasVault, openSeed, sync, spendable, sum, maxSendable, send, drip, changePassword, revealWords, onWallet, tk, amt, call, multi, useNodeNetwork } from "/js/sealed/wallet-core.js";
+import { openEvmWallet, signOnce, forgetEvm, walletCode, pwField } from "/js/sealed/evm-wallet.js";
+import { IC, avatarSvg } from "/js/sealed/icons.js";
+import { qrcode } from "/js/sealed/vendor/qr.js";
+
+const root = $("#root");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NET0 = await useNodeNetwork(); // the network this node runs, before any key is made
+const BETA = NET0.beta && !NET0.faucetOn; // Mainnet Beta: OMBRA + USDG through the bridge, no faucet
+let net = NET0.live ? { ...NET0 } : null; // last status, kept fresh by the live events
+let A = 0; // the asset on screen
+let syncState = { text: NET0.live ? "syncing" : "waiting for the lane", ok: false };
+
+// ---------- per-wallet local data ----------
+let P = null, CT = [], PF = {};
+const kP = () => `ombra.profile.${W.tag}`, kC = () => `ombra.contacts.${W.tag}`, kF = () => `ombra.prefs.${W.tag}`;
+const PROFILE0 = { name: "", user: "", bio: "", x: "", tg: "", avatar: null, cover: null };
+function loadLocal() {
+  P = { ...PROFILE0, ...(store.get(kP()) || {}) };
+  CT = store.get(kC()) || [];
+  PF = { autolock: 15, backedUp: false, drips: {}, ...(store.get(kF()) || {}) };
+}
+const saveP = () => store.set(kP(), P) || toast("Browser storage is full. Try a smaller photo.");
+const saveC = () => store.set(kC(), CT);
+const saveF = () => store.set(kF(), PF);
+const avatarHtml = (p = P, seed = W.quantum) => (p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : avatarSvg(seed));
+const coverHtml = (p = P) => (p.cover ? `<img src="${esc(p.cover)}" alt="">` : "");
+const displayName = (p = P) => p.name.trim() || "Unnamed wallet";
+
+// ---------- the page title follows the screen ----------
+const head = (eyebrow, title, lede) => {
+  $("#wEye").textContent = eyebrow;
+  $("#wTitle").innerHTML = title;
+  const l = $("#wLede");
+  l.hidden = !lede;
+  if (lede) l.textContent = lede;
+};
+
+// ================= ways in: connect, create, restore, unlock =================
+function gateShell(inner) {
+  root.innerHTML = `<div class="wl-gate">${NET0.live ? "" : offNote("You can still create, restore or unlock a wallet here; balances and sending start once the node answers.")}<div class="card${NET0.live ? "" : " sl-gap"}" id="gxp">${inner}</div></div>`;
+  eyes(root);
+  if (!reduce) root.querySelector("#gxp").animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.7,.1,1)" });
+  return $("#gxp");
+}
+
+// connected browser wallets (EIP-6963, window.ethereum as fallback)
+const LINK = "ombra.dash.link", LAST = "ombra.dash.last";
+const providers = new Map();
+let LINKED = null; // { account, name, icon, rdns, eth, old } while a connected wallet is open
+addEventListener("eip6963:announceProvider", (e) => {
+  const d = e.detail;
+  if (d?.info?.uuid && d.provider && !providers.has(d.info.uuid)) { providers.set(d.info.uuid, d); paintWallets(); }
+});
+const askWallets = () => { try { dispatchEvent(new Event("eip6963:requestProvider")); } catch {} };
+askWallets();
+const safeIcon = (u) => (typeof u === "string" && /^data:image\/(png|svg\+xml|webp|jpeg|gif);/.test(u) ? u : "");
+const walletList = () => {
+  const list = [...providers.values()].map((d) => ({ eth: d.provider, info: d.info }));
+  if (!list.length && window.ethereum) list.push({ eth: window.ethereum, info: { name: window.ethereum.isRabby ? "Rabby" : window.ethereum.isMetaMask ? "MetaMask" : "Browser wallet", rdns: "" } });
+  return list;
+};
+const wIcon = (info) => (safeIcon(info?.icon) ? `<img src="${esc(safeIcon(info.icon))}" alt="">` : IC.wallet);
+const walletErr = (e) => (e?.code === 4001 ? "Request declined in the wallet." : e?.code === -32002 ? "The wallet already has a request open. Check its window." : e?.message || String(e));
+const way = (id, icon, title, text, cls = "", extra = "") => `<button class="wl-way ${cls}" id="${id}" type="button"><span class="ic">${icon}</span><span><b>${title}</b><small>${text}</small></span>${extra || "<span></span>"}${IC.arrow}</button>`;
+const wIcons = () => walletList().slice(0, 3).map((w) => (safeIcon(w.info.icon) ? `<img src="${esc(safeIcon(w.info.icon))}" alt="">` : "")).join("");
+
+function gate() {
+  head("Sealed wallet", "Your keys stay<br><em>in this browser.</em>", "Send and receive sealed payments on the sealed lane. The wallet is made and kept on this device; the node only ever sees sealed transfers.");
+  const link = store.get(LINK);
+  if (link && (store.get(LAST) === "evm" || !hasVault())) return continueScreen(link);
+  if (hasVault()) return unlockScreen();
+  chooser();
+}
+
+function chooser() {
+  askWallets();
+  gateShell(`<span class="sl-label acc"><i></i>Open your OMBRA wallet</span>
+    <h2>Choose how to get in.</h2>
+    <div class="wl-ways">
+      ${way("cw", IC.wallet, "Connect wallet", "MetaMask, Rabby, OKX and others. A signature and a password, no 24 words.", "primary", `<span class="icons" id="wicons">${wIcons()}</span>`)}
+      ${hasVault() ? way("ul", IC.lock, "Unlock the wallet saved here", "Made or restored in this browser, opened with its password.") : ""}
+      ${way("mk", IC.key, "Create an OMBRA wallet", "24 words made in this browser. The most private way in.")}
+      ${way("rs", IC.restore, "Restore", "Bring a wallet back with its 24 words or a backup file.")}
+    </div>`);
+  $("#cw").onclick = connectScreen;
+  $("#mk").onclick = createScreen;
+  $("#rs").onclick = restoreScreen;
+  $("#ul") && ($("#ul").onclick = () => unlockScreen());
+}
+
+let connectOpen = false;
+function connectScreen() {
+  askWallets();
+  gateShell(`<span class="sl-label acc"><i></i>Connect wallet</span>
+    <h2>Pick your wallet.</h2>
+    <p class="lead">Your OMBRA wallet is made from a signature of this account and a password only you know. Signing sends nothing and costs nothing. The same account and password open the same wallet here and on the bridge.</p>
+    <div class="wl-ways" id="wlist"></div>
+    <p class="sl-note" id="msg" role="status"></p>
+    <div class="btns"><button class="btn" id="back" type="button">Back</button></div>`);
+  connectOpen = true;
+  $("#back").onclick = () => { connectOpen = false; chooser(); };
+  paintWallets();
+}
+function paintWallets() {
+  const icons = $("#wicons");
+  if (icons) icons.innerHTML = wIcons();
+  const box = $("#wlist");
+  if (!box || !connectOpen) return;
+  const list = walletList();
+  if (!list.length) {
+    const mobile = matchMedia("(pointer: coarse)").matches;
+    box.innerHTML = `<div class="sl-empty"><b>No wallet found in this browser.</b>Install MetaMask, Rabby or OKX Wallet and reload this page.${mobile ? " On a phone, open this page inside your wallet app's browser." : ""}
+      <div class="sl-row sl-gap" style="justify-content:center">${mobile ? `<a class="btn sm primary" href="https://metamask.app.link/dapp/${esc(location.host + location.pathname)}">Open in MetaMask</a>` : ""}<button class="btn sm" id="nw-create" type="button">Create an OMBRA wallet instead</button></div></div>`;
+    $("#nw-create").onclick = () => { connectOpen = false; createScreen(); };
+    return;
+  }
+  box.innerHTML = list.map((w, i) => `<button class="wl-way" data-w="${i}" type="button"><span class="ic">${wIcon(w.info)}</span><span><b>${esc(w.info.name || "Browser wallet")}</b><small>Found in this browser</small></span><span></span>${IC.arrow}</button>`).join("");
+  $$("[data-w]").forEach((b) => (b.onclick = () => { const w = list[+b.dataset.w]; connectWith(w.eth, w.info); }));
+}
+
+function continueScreen(link) {
+  askWallets();
+  gateShell(`<span class="sl-label acc"><i></i>Welcome back</span>
+    <h2>Continue with your wallet.</h2>
+    <p class="lead">Sign, then type your OMBRA password, to open the wallet of this account. Neither was kept in this browser.</p>
+    <div class="wl-ways"><button class="wl-way primary" id="cont" type="button"><span class="ic">${link.icon ? `<img src="${esc(link.icon)}" alt="">` : IC.wallet}</span><span><b>${esc(link.name || "Browser wallet")}</b><small class="sl-mono">${esc(short(link.account, 8, 6))}</small></span><span></span>${IC.arrow}</button></div>
+    <p class="sl-note" id="msg" role="status"></p>
+    <div class="btns"><button class="btn" id="other" type="button">Other ways in</button></div>`);
+  $("#other").onclick = chooser;
+  $("#cont").onclick = () => {
+    const list = walletList();
+    const w = list.find((x) => link.rdns && x.info.rdns === link.rdns) || list.find((x) => x.info.name === link.name) || list[0];
+    if (!w) { $("#msg").className = "sl-note err"; $("#msg").textContent = "That wallet is not in this browser right now. Open it, or pick another way in."; return; }
+    connectWith(w.eth, w.info);
+  };
+}
+
+async function connectWith(eth, info) {
+  const msg = $("#msg");
+  const say = (t, cls = "sl-note") => { if (msg?.isConnected) { msg.className = cls; msg.textContent = t; } };
+  $$(".wl-way").forEach((b) => (b.disabled = true));
+  try {
+    say("Waiting for the wallet…");
+    const [acct] = await eth.request({ method: "eth_requestAccounts" });
+    if (!acct) throw new Error("The wallet shared no account.");
+    connectOpen = false;
+    const got = await openEvmWallet({ eth, account: acct, call, say, allowOld: !NET0.beta, shell: (html) => gateShell(html) });
+    if (!got) return chooser();
+    const seed = L.hexToBytes(got.seed);
+    got.seed = "";
+    const name = info?.name || "Browser wallet", icon = safeIcon(info?.icon), rdns = info?.rdns || "";
+    LINKED = { account: acct.toLowerCase(), name, icon, rdns, eth, old: got.old };
+    store.set(LINK, { account: LINKED.account, name, icon, rdns });
+    store.set(LAST, "evm");
+    eth.on?.("accountsChanged", (a) => { if (W.open && String(a?.[0] || "").toLowerCase() !== LINKED.account) lock(); });
+    await enter(seed);
+  } catch (e) {
+    if (!msg?.isConnected) { connectScreen(); $("#msg").className = "sl-note err"; $("#msg").textContent = walletErr(e); return; }
+    connectOpen = !!$("#wlist");
+    say(walletErr(e), "sl-note err");
+    $$(".wl-way").forEach((b) => (b.disabled = false));
+  }
+}
+
+// this browser keeps one wallet made from 24 words: a new one takes its place, so the visitor says so first
+const replaceRow = () => `<label class="sl-check" id="okrow" ${hasVault() ? "" : "hidden"}><input type="checkbox" id="okr"><span>Another wallet is saved in this browser and this one takes its place. I have that wallet's 24 words.</span></label>`;
+function mayReplace() {
+  if (!hasVault() || $("#okr").checked) return true;
+  $("#okrow").hidden = false;
+  $("#msg").textContent = "A wallet is already saved in this browser. Confirm you have its 24 words, or go back and unlock it.";
+  return false;
+}
+const wordsHtml = (w) => `<div class="wl-words">${w.map((x, i) => `<span><i>${i + 1}</i>${esc(x)}</span>`).join("")}</div>`;
+
+function createScreen() {
+  const seed = L.newSeed();
+  const words = L.seedToWords(seed).split(" ");
+  gateShell(`<span class="sl-label acc"><i></i>Step 1 of 2 · your 24 words</span>
+    <h2>Write these down.</h2>
+    <p class="lead">They are the wallet. Anyone holding them can spend; losing them loses the funds. OMBRA never sees or stores them.</p>
+    ${wordsHtml(words)}
+    <label class="sl-check"><input type="checkbox" id="ok1"><span>I wrote the 24 words down somewhere safe, off this computer.</span></label>
+    <div class="fields wl-f2">
+      <div class="field"><label for="pw1">Password for this browser</label><input class="input" type="password" id="pw1" placeholder="at least 8 characters" autocomplete="new-password"></div>
+      <div class="field"><label for="pw2">Repeat password</label><input class="input" type="password" id="pw2" autocomplete="new-password"></div>
+    </div>
+    ${replaceRow()}
+    <p class="sl-note err" id="msg" role="alert"></p>
+    <div class="btns"><button class="btn primary" id="go" type="button">Create wallet</button><button class="btn" id="back" type="button">Back</button></div>`);
+  $("#back").onclick = chooser;
+  $("#go").onclick = async () => {
+    const pw = $("#pw1").value, m = $("#msg");
+    if (!$("#ok1").checked) return (m.textContent = "Confirm you wrote the words down first.");
+    if (pw.length < 8) return (m.textContent = "The password needs at least 8 characters.");
+    if (pw !== $("#pw2").value) return (m.textContent = "The passwords do not match.");
+    if (!mayReplace()) return;
+    $("#go").disabled = true;
+    store.set(VAULT, await seal(seed, pw));
+    await enter(seed, { backedUp: true });
+  };
+}
+
+function restoreScreen() {
+  gateShell(`<span class="sl-label acc"><i></i>Restore</span>
+    <h2>Bring a wallet back.</h2>
+    <div class="sl-seg sl-gap" role="tablist"><button type="button" aria-pressed="true" data-m="words">24 words</button><button type="button" aria-pressed="false" data-m="file">Backup file</button></div>
+    <div class="fields" data-p="words">
+      <div class="field"><label for="words">24 words</label><textarea class="input" id="words" rows="4" spellcheck="false" autocomplete="off" placeholder="word1 word2 … word24"></textarea></div>
+      <div class="field"><label for="pw1">New password for this browser</label><input class="input" type="password" id="pw1" autocomplete="new-password" placeholder="at least 8 characters"></div>
+    </div>
+    <div class="fields" data-p="file" hidden>
+      <div class="field"><label>Encrypted backup from an OMBRA wallet</label><label class="wl-drop" id="bkdrop"><input type="file" id="bk" accept="application/json,.json" hidden>${IC.upload}<span id="bkname">Choose ombra-wallet-backup.json</span></label></div>
+      <p class="sl-note">The file is still locked with the password it was made with. You unlock it on the next screen.</p>
+    </div>
+    ${replaceRow()}
+    <p class="sl-note err" id="msg" role="alert"></p>
+    <div class="btns"><button class="btn primary" id="go" type="button">Restore wallet</button><button class="btn" id="back" type="button">Back</button></div>`);
+  let mode = "words", file = null;
+  $$(".sl-seg button").forEach((b) => (b.onclick = () => {
+    mode = b.dataset.m;
+    $$(".sl-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $$("[data-p]").forEach((p) => (p.hidden = p.dataset.p !== mode));
+  }));
+  $("#bk").onchange = (e) => { file = e.target.files[0] || null; $("#bkname").textContent = file ? file.name : "Choose ombra-wallet-backup.json"; };
+  $("#back").onclick = chooser;
+  $("#go").onclick = async () => {
+    const m = $("#msg");
+    try {
+      if (mode === "file") {
+        if (!file) throw new Error("Choose the backup file first.");
+        const j = JSON.parse(await file.text());
+        const v = j.vault || j;
+        if (!(v && v.salt && v.iv && v.ct)) throw new Error("This is not an OMBRA wallet backup.");
+        if (!mayReplace()) return;
+        store.set(VAULT, { v: 1, salt: v.salt, iv: v.iv, ct: v.ct });
+        return unlockScreen("Backup loaded. Unlock it with the password it was made with.");
+      }
+      const seed = L.wordsToSeed($("#words").value);
+      const pw = $("#pw1").value;
+      if (pw.length < 8) throw new Error("The password needs at least 8 characters.");
+      if (!mayReplace()) return;
+      store.set(VAULT, await seal(seed, pw));
+      await enter(seed, { backedUp: true });
+    } catch (e) { m.textContent = e.message; }
+  };
+}
+
+function unlockScreen(hint = "") {
+  gateShell(`<span class="sl-label acc"><i></i>Locked</span>
+    <h2>Unlock your wallet.</h2>
+    ${hint ? `<p class="lead sl-note ok">${esc(hint)}</p>` : `<p class="lead">The wallet saved in this browser opens here.</p>`}
+    <form id="uf" class="fields"><div class="field"><label for="pw">Password</label><input class="input" type="password" id="pw" autocomplete="current-password"></div></form>
+    <p class="sl-note err" id="msg" role="alert"></p>
+    <div class="btns"><button class="btn primary" id="go" type="submit" form="uf">Unlock</button><button class="btn" id="other" type="button">Other ways in</button></div>
+    <div class="sl-row sl-gap"><button class="sl-linkbtn" id="forget" type="button">Forgot the password? Remove it from this browser</button></div>`);
+  $("#uf").onsubmit = async (e) => {
+    e.preventDefault();
+    $("#go").disabled = true;
+    try { await enter(await unseal(store.get(VAULT), $("#pw").value)); }
+    catch (err) { $("#msg").textContent = err.message; $("#go").disabled = false; }
+  };
+  $("#pw").focus();
+  $("#other").onclick = chooser;
+  $("#forget").onclick = () => {
+    if (!confirm("Remove the encrypted wallet from this browser? Without its 24 words or a backup file the funds cannot be recovered.")) return;
+    store.del(VAULT);
+    chooser();
+  };
+}
+
+// ================= the open wallet =================
+const VIEWS = [
+  ["overview", "Overview", IC.overview], ["send", "Send", IC.send], ["receive", "Receive", IC.receive], ["activity", "Activity", IC.activity],
+  ["faucet", BETA ? "Bridge" : "Test coins", BETA ? IC.bridge : IC.faucet], null,
+  ["contacts", "Contacts", IC.contacts], ["profile", "Profile", IC.profile], ["security", "Security", IC.security],
+];
+const V = VIEWS.filter(Boolean);
+const TITLES = {
+  overview: () => { const h = new Date().getHours(); const g = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; return P.name.trim() ? `${g},<br><em>${esc(P.name.trim().split(/\s+/)[0])}.</em>` : `${g},<br><em>welcome back.</em>`; },
+  send: () => "Send<br><em>privately.</em>", receive: () => "Receive<br><em>sealed.</em>", activity: () => "Every<br><em>movement.</em>",
+  faucet: () => (BETA ? "Bring it<br><em>over.</em>" : "Free<br><em>test coins.</em>"), contacts: () => "People<br><em>you pay.</em>",
+  profile: () => "Your<br><em>profile.</em>", security: () => "Keys<br><em>and locks.</em>",
+};
+let view = "overview", sendTo = "";
+
+async function enter(seed, opts = {}) {
+  if (!LINKED) store.set(LAST, "vault");
+  await openSeed(seed);
+  loadLocal();
+  if (opts.backedUp && !PF.backedUp) { PF.backedUp = true; saveF(); }
+  shell();
+  route();
+  addEventListener("hashchange", route);
+  startIdle();
+  sync();
+}
+
+function shell() {
+  root.innerHTML = `<div class="wl">
+    <aside class="card wl-side" aria-label="Wallet">
+      <a class="wl-who" href="#/profile" id="who"></a>
+      <nav class="wl-tabs" id="tabs">${VIEWS.map((v) => (v ? `<button type="button" data-v="${v[0]}">${v[2]}${v[1]}</button>` : `<span class="sep" aria-hidden="true"></span>`)).join("")}</nav>
+      <div class="wl-side-f">
+        <form id="find" role="search"><input class="input wl-find" id="q" placeholder="Block or transfer id" autocomplete="off" spellcheck="false" aria-label="Find a block or transfer"></form>
+        <button class="btn sm" id="lockbtn" type="button">${IC.lock}Lock</button>
+      </div>
+    </aside>
+    <div class="wl-main" id="view"></div>
+  </div>`;
+  $$("#tabs [data-v]").forEach((b) => (b.onclick = () => { location.hash = `#/${b.dataset.v}`; }));
+  $("#lockbtn").onclick = lock;
+  $("#find").onsubmit = (e) => {
+    e.preventDefault();
+    const q = $("#q").value.trim().toLowerCase();
+    if (/^\d+$/.test(q)) location.href = blockHref(q);
+    else if (/^[0-9a-f]{64}$/.test(q)) location.href = txHref(q);
+    else toast("Type a block height or a 64-character transfer id");
+  };
+  paintWho();
+}
+function paintWho() {
+  const c = $("#who");
+  if (!c) return;
+  c.title = P.name.trim() ? "Edit your profile" : "Give this wallet a name";
+  c.innerHTML = `<span class="wl-av">${avatarHtml()}</span><span><b>${esc(P.name.trim() ? displayName() : "Name this wallet")}</b><small>${esc(P.user ? "@" + P.user : short(W.quantum, 10, 6))}</small></span>`;
+}
+function lock() { location.hash = ""; location.reload(); }
+
+function route() {
+  const id = (location.hash.match(/^#\/?([a-z]+)/) || [])[1];
+  view = V.some((v) => v[0] === id) ? id : "overview";
+  $$("#tabs [data-v]").forEach((b) => (b.dataset.v === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
+  head(`Sealed wallet · ${V.find((v) => v[0] === view)[1]}`, TITLES[view](), "");
+  // a fresh #view per visit: a view still loading keeps writing into the old, detached one
+  const old = $("#view"), v = old.cloneNode(false);
+  old.replaceWith(v);
+  RENDER[view](v);
+  if (!reduce) v.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.2,.7,.1,1)" });
+}
+const rerender = () => { if (RENDER[view] && W.open) RENDER[view]($("#view"), true); };
+
+// ---------- shared bits ----------
+function countTo(el, text) {
+  if (!el) return;
+  const target = parseFloat(String(text).replace(/,/g, ""));
+  const prev = parseFloat(el.dataset.v ?? "NaN");
+  el.dataset.v = String(target);
+  if (reduce || !isFinite(target) || prev === target) { el.textContent = text; return; }
+  const dec = (String(text).split(".")[1] || "").length;
+  const from = isFinite(prev) ? prev : 0, t0 = performance.now(), dur = 700;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = k < 1 ? (from + (target - from) * e).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : text;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const card = (title, body, cls = "", right = "") => `<section class="card ${cls}"><h3><span>${title}</span>${right}</h3>${body}</section>`;
+const col = (...cards) => `<div class="wl-col">${cards.join("")}</div>`;
+const blockLink = (h) => `<a class="ac" href="${blockHref(h)}">${num(h)}</a>`;
+const txLink = (id) => `<a class="ac" href="${txHref(id)}">${short(id, 8, 6)}</a>`;
+const empty = (text) => `<div class="sl-empty">${text}</div>`;
+const assetSeg = () => (multi() ? `<div class="sl-seg" role="tablist" aria-label="Asset">${L.PARAMS.assets.map((a) => `<button type="button" data-a="${a.id}" aria-pressed="${a.id === A}">${esc(a.ticker)}</button>`).join("")}</div>` : "");
+const bindAssetSeg = (v) => $$("[data-a]", v).forEach((b) => (b.onclick = () => { A = +b.dataset.a; RENDER[view](v); }));
+const offline = () => !net || net.live === false;
+const idCard = (p, sub) => `<div class="wl-cover">${coverHtml(p)}</div>
+  <div class="wl-idrow"><span class="wl-av l">${avatarHtml(p)}</span><span><b>${esc(displayName(p))}</b><small>${sub}</small></span></div>`;
+
+// balance by block height: + when an output lands, − when it is spent (key images give the spend height)
+function balanceLine(a = A) {
+  const ev = [];
+  for (const o of W.cache.outs) {
+    if ((o.a ?? 0) !== a) continue;
+    ev.push([o.h, BigInt(o.v)]);
+    const s = chain.spent.get(o.ki);
+    if (s != null) ev.push([s, -BigInt(o.v)]);
+  }
+  ev.sort((x, y) => x[0] - y[0]);
+  const pts = [];
+  let b = 0n;
+  for (const [h, d] of ev) { b += d; if (pts.length && pts.at(-1)[0] === h) pts.at(-1)[1] = b; else pts.push([h, b]); }
+  if (pts.length) pts.push([Math.max(chain.tip, pts.at(-1)[0]), b]);
+  return pts.map(([h, v]) => [h, Number(v) / 10 ** L.asset(a).decimals]);
+}
+function sparkSvg(pts) {
+  if (new Set(pts.map((p) => p[0])).size < 2) return empty(pts.length ? "The balance line draws as new blocks arrive." : "Your balance line starts with the first coin.");
+  const W0 = 320, H0 = 96, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) || 1, y1 = Math.max(...ys) || 1;
+  const X = (x) => ((x - x0) / (x1 - x0 || 1)) * W0, Y = (y) => H0 - 6 - (y / y1) * (H0 - 16);
+  let d = `M${X(pts[0][0]).toFixed(1)} ${Y(pts[0][1]).toFixed(1)}`;
+  for (let i = 1; i < pts.length; i++) d += `H${X(pts[i][0]).toFixed(1)}V${Y(pts[i][1]).toFixed(1)}`;
+  return `<svg class="wl-spark" viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none" aria-label="Balance over blocks"><defs><linearGradient id="spk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c8dff" stop-opacity=".34"/><stop offset="1" stop-color="#4c8dff" stop-opacity="0"/></linearGradient></defs><path d="${d}V${H0}H0Z" fill="url(#spk)"/><path d="${d}" fill="none" stroke="#cfe0ff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+    <div class="sl-row wl-spark-x"><span class="sl-k2">block ${num(x0)}</span><span class="sl-k2">block ${num(x1)}</span></div>`;
+}
+
+// change outputs: landed in a block where this wallet spent one of its own outputs (our transfer paying itself back)
+function rowsFor(filter = "all") {
+  const spentAt = new Set(W.cache.outs.map((o) => chain.spent.get(o.ki)).filter((h) => h != null));
+  const changes = new Set(W.cache.outs.filter((o) => !o.cb && spentAt.has(o.h)).map((o) => o.g));
+  const out = [];
+  for (const o of W.cache.outs) {
+    const kind = o.cb ? (o.h === 0 ? "reserve" : "reward") : changes.has(o.g) ? "change" : "received";
+    out.push({ kind, h: o.h, v: BigInt(o.v), a: o.a ?? 0, q: !!o.q, spentAt: chain.spent.get(o.ki) ?? null, confirming: o.h > chain.tip + 1 - L.PARAMS.maturity, sort: o.h });
+  }
+  // sent transfers carry a time, not a height: place them by the block that was the tip when they were sent
+  const tipT = net?.tipTime || Math.floor(Date.now() / 1000), bt = net?.avgBlockTime || L.PARAMS.targetBlockTime || 30;
+  for (const s of W.cache.sent) out.push({ kind: "sent", id: s.id, to: s.to, v: BigInt(s.v), a: s.a ?? 0, t: s.t, sort: chain.tip - (tipT - s.t) / bt + 0.5 });
+  out.sort((x, y) => y.sort - x.sort);
+  return filter === "all" ? out : out.filter((r) => (filter === "rewards" ? r.kind === "reward" || r.kind === "reserve" : r.kind === filter));
+}
+const KIND = { received: ["Received", IC.receive, "+"], reward: ["Mining reward", IC.reward, "+"], reserve: ["Genesis reserve", IC.reward, "+"], change: ["Change", IC.seal, "+"], sent: ["Sent", IC.send, "−"] };
+function rowHtml(r) {
+  const [label, icon, sign] = KIND[r.kind];
+  const meta = r.kind === "sent" ? `to ${esc(short(r.to, 12, 6))} · ${txLink(r.id)} · ${ago(r.t)}` : `block ${blockLink(r.h)} · ${r.q ? "ML-KEM capsule" : "classic"}`;
+  const st = r.kind === "sent" ? `<span class="sl-tag dim st">broadcast</span>`
+    : r.spentAt != null ? `<span class="sl-tag dim st">spent at ${num(r.spentAt)}</span>`
+    : r.confirming ? `<span class="sl-tag warn st">confirming</span>` : `<span class="sl-tag live st">spendable</span>`;
+  return `<div class="wl-h ${r.kind}"><span class="ic">${icon}</span><span><b>${label}</b><small>${meta}</small></span>${st}<span class="amt">${sign}${amt(r.v, r.a)}<small>${esc(tk(r.a))}</small></span></div>`;
+}
+
+// ================= views =================
+const RENDER = {};
+
+RENDER.overview = (v, refresh) => {
+  const sp = spendable(A);
+  const first = W.cache.outs.length ? Math.min(...W.cache.outs.map((o) => o.h)) : null;
+  if (!refresh || !$("#ovbal")) {
+    const chips = `<span class="sl-tag q">quantum sealed</span>${LINKED ? `<span class="sl-tag" title="Opened with ${esc(LINKED.name)}">${esc(short(LINKED.account, 6, 4))}</span>` : ""}${P.x ? `<a class="sl-tag" href="https://x.com/${esc(P.x)}" target="_blank" rel="noopener">@${esc(P.x)} on X</a>` : ""}${P.tg ? `<a class="sl-tag" href="https://t.me/${esc(P.tg)}" target="_blank" rel="noopener">@${esc(P.tg)} on Telegram</a>` : ""}`;
+    v.innerHTML = `
+      ${offline() ? offNote("Your wallet is open. Balances, sending and history appear as soon as the node answers.") : ""}
+      <section class="card wl-bal">
+        <div class="wl-bal-top"><span class="sl-label"><i></i>Spendable</span><span class="wl-state ${syncState.ok ? "ok" : ""}" id="ovstate">${esc(syncState.text)}</span></div>
+        ${multi() ? `<div class="sl-gap">${assetSeg()}</div>` : ""}
+        <div class="wl-num"><b id="ovbal">0</b><small>${esc(tk(A))}</small></div>
+        <div class="wl-sub" id="ovsub"></div>
+        <div class="wl-prog" id="syncline" hidden><i></i></div>
+        <div class="wl-act">
+          <a class="btn primary" href="#/send">${IC.send}Send</a>
+          <a class="btn" href="#/receive">${IC.receive}Receive</a>
+          ${BETA ? `<a class="btn" href="/sealed/bridge">${IC.bridge}Bridge</a>` : `<a class="btn" href="#/faucet">${IC.faucet}Test coins</a>`}
+        </div>
+        <div class="sl-row wl-qaddr"><span class="sl-k2">Quantum address</span><code>${esc(short(W.quantum, 14, 10))}</code><button class="wl-ib" data-cp="q" type="button" title="Copy the quantum address" aria-label="Copy the quantum address">${IC.copy}</button></div>
+      </section>
+      <div class="sl-2">
+        ${card("Balance over blocks", `<div id="spark"></div>`, "", `<span class="sl-k2" id="ovsince">${first != null ? `since block ${num(first)}` : "no coins yet"}</span>`)}
+        ${card("The lane", `<dl class="sl-dl" id="ovnet"></dl>`, "", offline() ? `<span class="sl-tag dim">not live yet</span>` : `<span class="sl-tag live">live</span>`)}
+      </div>
+      <div class="sl-2 wide-l">
+        ${card("Recent activity", `<div class="wl-hist" id="ovtx"></div>`, "", `<a class="sl-k2 ac" href="#/activity">See all</a>`)}
+        ${col(`<section class="card wl-idc">${idCard(P, P.user ? "@" + esc(P.user) : "stays in this browser")}
+            <p class="wl-bio">${P.bio.trim() ? esc(P.bio) : `Add a name, a photo and a line about you. Nobody but you sees it. <a class="ac" href="#/profile">Edit</a>`}</p>
+            <div class="sl-row">${chips}</div></section>`,
+          card("Security", `<div class="wl-checks" id="ovsec"></div>`, "", `<a class="sl-k2 ac" href="#/security">Manage</a>`))}
+      </div>`;
+    bindAssetSeg(v);
+    v.querySelector("[data-cp=q]").onclick = () => copy(W.quantum, "Quantum address copied");
+  }
+  countTo($("#ovbal"), amt(sum(sp.list), A));
+  $("#ovsub").innerHTML = `<span>${amt(sum(sp.locked), A)} confirming</span><span>${amt(sum(sp.pend), A)} leaving</span>${multi() ? L.PARAMS.assets.filter((x) => x.id !== A).map((x) => { const s = spendable(x.id); return `<span>${amt(sum(s.list) + sum(s.locked), x.id)} ${esc(x.ticker)}</span>`; }).join("") : ""}`;
+  $("#spark").innerHTML = sparkSvg(balanceLine(A));
+  if (first != null && $("#ovsince")) $("#ovsince").textContent = `since block ${num(first)}`;
+  const rows = rowsFor().slice(0, 6);
+  $("#ovtx").innerHTML = rows.length ? rows.map(rowHtml).join("") : empty(BETA ? `Nothing yet. Bring OMBRA or USDG over the <a class="ac" href="/sealed/bridge">bridge</a>, or share your address.` : `Nothing yet. Take free test coins from the <a class="ac" href="#/faucet">faucet</a> and send your first sealed payment.`);
+  paintOvNet();
+  const checks = LINKED ? [
+    [true, `Opens with ${LINKED.name}`, short(LINKED.account, 6, 4)],
+    LINKED.old ? [false, "Older test wallet", "no password, see Security"] : [true, "Signature + password", `wallet code ${walletCode(W.tag)}`],
+  ] : [
+    [PF.backedUp, "24 words written down", PF.backedUp ? "confirmed" : "not confirmed yet"],
+    [true, "Password locks this browser", "PBKDF2 + AES-GCM"],
+  ];
+  checks.push([!!PF.autolock, "Auto-lock", PF.autolock ? `after ${PF.autolock} min idle` : "off"], [true, "Profile stays local", "never sent to the node"]);
+  $("#ovsec").innerHTML = checks.map(([ok, t, s]) => `<div class="wl-ck ${ok ? "" : "warn"}"><i>${ok ? "✓" : "!"}</i><span><b>${esc(t)}</b><small>${esc(s)}</small></span></div>`).join("");
+};
+function paintOvNet() {
+  const el = $("#ovnet");
+  if (!el) return;
+  if (offline()) { el.innerHTML = `<dt>Node</dt><dd>not live yet</dd><dt>Ring size</dt><dd>${L.PARAMS.ringSize || 16}</dd><dt>Receivers</dt><dd>ML-KEM-768</dd>`; return; }
+  const target = L.PARAMS.targetBlockTime || 30, bt = Number(net.avgBlockTime) || 0;
+  const qShare = net.outputs ? (net.quantumOutputs / net.outputs) * 100 : 0;
+  el.innerHTML = [
+    ["Height", num(net.height)], ["Block time", bt ? `${bt.toFixed(1)} s · target ${target} s` : `target ${target} s`], ["Hashrate", hashrate(net.hashrate)],
+    ["Mempool", num(net.mempool)], ["Quantum outputs", `${qShare.toFixed(1)}%`], ["Private transfers", num(net.transfers)],
+    BETA ? ["Block reward", net.reward && net.reward !== "0" ? amt(net.reward, 0, 2) : "fees only"] : ["Faucet reserve", net.faucet ? `${amt(net.faucet.unlocked, 0, 0)} ${tk(0)}` : "—"],
+  ].map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join("");
+}
+
+// what can be sent now; painted again after every sync
+const spendNote = () => {
+  const { list, locked } = spendable(A), t = esc(tk(A));
+  return `Spendable ${amt(sum(list), A)} ${t}${locked.length ? ` · ${amt(sum(locked), A)} confirming` : ""} · fee ${amt(L.minFee(1, A), A, 6)} ${t} per started kilobyte`;
+};
+const contactName = (addr) => CT.find((c) => c.address === addr)?.name || "";
+RENDER.send = (v) => {
+  const recent = [...new Map([...W.cache.sent].reverse().map((s) => [s.to, s])).values()].slice(0, 4);
+  const ring = L.PARAMS.ringSize || 16;
+  v.innerHTML = `${offline() ? offNote("Sending needs the node. The form is ready for when it answers.") : ""}
+  <div class="sl-2 wide-l">
+    ${card("New transfer", `
+      ${multi() ? `<div class="wl-mb">${assetSeg()}</div>` : ""}
+      ${CT.length ? `<span class="sl-k2">Contacts</span><div class="wl-picks">${CT.slice(0, 8).map((c, i) => `<button class="wl-pick" data-ct="${i}" type="button"><span class="wl-av">${avatarSvg(c.address)}</span>${esc(c.name)}</button>`).join("")}</div>` : ""}
+      <div class="field"><label for="to">To address</label><textarea class="input" id="to" rows="3" spellcheck="false" placeholder="ombq1… or omb1…">${esc(sendTo)}</textarea><p class="sl-note" id="tonote"></p></div>
+      <div class="field"><label for="amt">Amount</label><div class="wl-amt"><input class="input" id="amt" inputmode="decimal" placeholder="0.00" autocomplete="off"><span class="unit">${esc(tk(A))}</span><button class="btn sm" id="max" type="button">Max</button></div>
+        <p class="sl-note" id="spnote">${spendNote()}</p></div>
+      <div class="btns sl-gap"><button class="btn primary" id="send" type="button" ${offline() ? "disabled" : ""}>${IC.send}Sign and send</button></div>
+      <div class="wl-steps" id="steps"></div>`)}
+    ${col(card("How this transfer is sealed", `<div class="wl-seal3">
+        <div><span class="ic">${IC.receive}</span><b>Receiver sealed</b><small>An ombq1 address gets an ML-KEM-768 capsule: who was paid stays hidden even from a quantum computer.</small></div>
+        <div><span class="ic">${IC.seal}</span><b>Amount hidden</b><small>A Pedersen commitment and a 48-bit range proof. Only you and the receiver see the number.</small></div>
+        <div><span class="ic">${IC.contacts}</span><b>Sender in a ring of ${ring}</b><small>Your input is signed together with ${ring - 1} other outputs from the chain.</small></div>
+      </div>`),
+      recent.length ? card("Sent recently", `<div class="wl-hist">${recent.map((s) => `<button class="wl-ct wl-ctb" data-to="${esc(s.to)}" type="button"><span class="wl-av">${avatarSvg(s.to)}</span><span><b>${esc(contactName(s.to) || short(s.to, 10, 6))}</b><small>${amt(s.v, s.a ?? 0)} ${esc(tk(s.a ?? 0))} · ${ago(s.t)}</small></span>${IC.arrow}</button>`).join("")}</div>`) : "")}
+  </div>`;
+  sendTo = "";
+  bindAssetSeg(v);
+  const toEl = $("#to");
+  const check = () => {
+    const a = toEl.value.trim().replace(/\s+/g, ""), n = $("#tonote");
+    if (!a) { n.textContent = ""; n.className = "sl-note"; return; }
+    const ok = L.isAddress(a), name = contactName(a);
+    n.textContent = ok ? `${a.startsWith("ombq1") ? "Quantum address: receiver sealed with ML-KEM-768." : "Classic address: receiver found with elliptic curves."}${name ? ` Contact: ${name}.` : ""}` : "Not an OMBRA address yet.";
+    n.className = ok ? "sl-note ok" : "sl-note err";
+  };
+  toEl.oninput = check; check();
+  $$("[data-ct]", v).forEach((b) => (b.onclick = () => { toEl.value = CT[+b.dataset.ct].address; check(); }));
+  $$("[data-to]", v).forEach((b) => (b.onclick = () => { toEl.value = b.dataset.to; check(); }));
+  $("#max").onclick = () => { const m = maxSendable(A); if (!m) return toast("Nothing spendable yet"); $("#amt").value = L.fmtAsset(m, A).replace(/,/g, ""); };
+  $("#send").onclick = async () => {
+    const st = $("#steps"), btn = $("#send");
+    btn.disabled = true;
+    st.innerHTML = "";
+    const step = (t, cls = "") => st.insertAdjacentHTML("beforeend", `<div class="${cls}">${t}</div>`);
+    try {
+      const r = await send(toEl.value, $("#amt").value, A, (t) => step(esc(t)));
+      step(`Sent ${amt(r.amount, A)} ${esc(tk(A))}. Transfer ${txLink(r.id)} is in the mempool and confirms with the next block.`, "ok");
+      toEl.value = ""; $("#amt").value = ""; check();
+    } catch (e) { step(esc(e.message), "err"); }
+    finally { btn.disabled = offline(); }
+  };
+};
+
+let rxMode = "q";
+RENDER.receive = (v) => {
+  const addr = rxMode === "q" ? W.quantum : W.classic;
+  const got = rowsFor("received").slice(0, 5);
+  const mins = Math.round((L.PARAMS.maturity * (L.PARAMS.targetBlockTime || 30)) / 60);
+  v.innerHTML = `<div class="sl-2 wide-l">
+    ${card("Your address", `
+      <div class="sl-seg" role="tablist"><button type="button" data-m="q" aria-pressed="${rxMode === "q"}">Quantum · ombq1</button><button type="button" data-m="c" aria-pressed="${rxMode === "c"}">Classic · omb1</button></div>
+      <div class="wl-qr"><canvas id="qr" aria-label="QR code of the address"></canvas>
+        <div><span class="sl-tag ${rxMode === "q" ? "q" : ""}">${rxMode === "q" ? "recommended" : "shorter"}</span>
+          <p class="wl-p">${rxMode === "q" ? "Payments here carry an ML-KEM-768 capsule, so who received them stays sealed even against a future quantum computer. The address is long because it holds a 1,184-byte lattice public key." : "Found with elliptic-curve key exchange. Fine today and easy to read out, but not sealed against Q-Day."}</p>
+          <div class="sl-row"><button class="btn sm primary" id="cpaddr" type="button">${IC.copy}Copy address</button><button class="btn sm" id="dlqr" type="button">${IC.down}Save QR</button></div>
+        </div></div>
+      <div class="wl-addr" id="addrtxt">${esc(addr)}</div>`)}
+    ${col(card("Received lately", got.length ? `<div class="wl-hist">${got.map(rowHtml).join("")}</div>` : empty(`No payments yet. Share the address${BETA ? "." : `, or take test coins from the <a class="ac" href="#/faucet">faucet</a>.`}`)),
+      card("Good to know", `<ul class="sl-ul"><li>Each payment lands on a fresh one-time key. Nobody can list what this address received.</li><li>New coins spend after ${L.PARAMS.maturity} confirmations, about ${mins} minutes.</li><li>Both addresses belong to the same wallet.</li></ul>`))}
+  </div>`;
+  drawQr($("#qr"), addr);
+  $$("[data-m]", v).forEach((b) => (b.onclick = () => { rxMode = b.dataset.m; RENDER.receive(v); }));
+  $("#cpaddr").onclick = () => copy(addr, "Address copied");
+  $("#dlqr").onclick = () => $("#qr").toBlob((b) => download(b, `ombra-${rxMode === "q" ? "quantum" : "classic"}-address.png`));
+};
+function drawQr(cv, text) {
+  const q = qrcode(0, "L");
+  q.addData(text);
+  q.make();
+  const n = q.getModuleCount(), margin = 2, cell = Math.max(3, Math.floor(620 / (n + margin * 2)));
+  const size = (n + margin * 2) * cell;
+  cv.width = cv.height = size;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#e6eeff"; g.fillRect(0, 0, size, size);
+  g.fillStyle = "#020817";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+}
+function download(blob, name) {
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+
+let actFilter = "all";
+RENDER.activity = (v) => {
+  const all = rowsFor();
+  const counts = { all: all.length, received: 0, rewards: 0, sent: 0, change: 0 };
+  for (const r of all) { if (r.kind === "reward" || r.kind === "reserve") counts.rewards++; else counts[r.kind]++; }
+  const rows = rowsFor(actFilter);
+  v.innerHTML = card("Activity", `
+    <div class="wl-filters">${[["all", "All"], ["received", "Received"], ["rewards", "Rewards"], ["sent", "Sent"], ["change", "Change"]].map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${actFilter === k}">${t}<i>${counts[k]}</i></button>`).join("")}</div>
+    <div class="wl-hist">${rows.length ? rows.map(rowHtml).join("") : empty("Nothing here yet.")}</div>`, "", `<button class="btn sm" id="csv" type="button" ${all.length ? "" : "disabled"}>${IC.down}Export CSV</button>`);
+  $$("[data-f]", v).forEach((b) => (b.onclick = () => { actFilter = b.dataset.f; RENDER.activity(v); }));
+  $("#csv").onclick = () => {
+    const lines = [["type", "amount", "asset", "block", "time_utc", "transfer", "to"].join(",")];
+    for (const r of all) lines.push([r.kind, L.fmtAsset(r.v, r.a).replace(/,/g, ""), tk(r.a), r.h ?? "", r.t ? new Date(r.t * 1000).toISOString() : "", r.id || "", r.to || ""].join(","));
+    download(new Blob([lines.join("\n")], { type: "text/csv" }), "ombra-activity.csv");
+  };
+};
+
+// amounts in a token's own decimals (bridge figures from Robinhood Chain)
+const units = (val, d, show = 6) => { const x = BigInt(val), one = 10n ** BigInt(d), fr = (x % one).toString().padStart(d, "0").slice(0, show).replace(/0+$/, ""); return (x / one).toLocaleString("en-US") + (fr ? "." + fr : ""); };
+
+// Mainnet Beta: the bridge in place of the faucet. Every figure comes from /api/bridge; the moves happen on /sealed/bridge.
+async function renderBridge(v) {
+  v.innerHTML = card("Bridge", `<p class="sl-note">Reading the bridge…</p>`);
+  let b = null;
+  try { if (!offline()) b = await api("/api/bridge"); } catch {}
+  if (view !== "faucet") return;
+  const rows = (b?.tokens || []).map((t) => `<dt>${esc(t.symbol)} locked on Robinhood Chain</dt><dd>${t.locked != null ? units(t.locked, t.decimals, 2) : "—"}</dd><dt>${esc(t.symbol)} cap</dt><dd>${t.cap != null ? units(t.cap, t.decimals, 0) : "—"}</dd>`).join("");
+  const state = !b ? "The bridge service is not reachable right now." : b.paused ? "The bridge is paused on Robinhood Chain. Nothing can be locked or released until it opens." : `Open. Locks arrive here after a few Robinhood confirmations; transfers back are released after ${num(b.ombraConfirmations)} sealed lane blocks.`;
+  v.innerHTML = `<div class="sl-2 wide-l">
+    ${card("Bridge", `<p>Lock $OMBRA or USDG on Robinhood Chain and receive the same amount here as sealed OMBRA or USDG, less the network fee. Send it back to the bridge and it is released on Robinhood Chain, 1:1.</p>
+      <div class="btns"><a class="btn primary" href="/sealed/bridge">${IC.bridge}Open the bridge</a></div><p class="sl-note">${esc(state)}</p>`)}
+    ${col(card("On chain now", rows ? `<dl class="sl-dl">${rows}</dl>` : empty("No bridged tokens yet.")),
+      card("Good to know", `<ul class="sl-ul"><li>Not yet audited by an outside firm. Caps and a daily release limit apply.</li><li>The bridge opens with the wallet you connect on Robinhood Chain: the same account opens the same OMBRA wallet here.</li><li>Bridged coins spend after ${L.PARAMS.maturity} confirmations.</li></ul>`))}
+  </div>`;
+}
+
+const fmtWait = (ms) => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+RENDER.faucet = (v) => {
+  if (BETA) return renderBridge(v);
+  const a = multi() ? A : 0, took = PF.drips?.[a], wait = (took?.t || 0) + 12 * 3600e3 - Date.now();
+  const amount = net?.faucet?.assets?.find((x) => x.id === a)?.amount || net?.faucet?.amount || "500000000";
+  const off = offline() || (net && !net.faucet);
+  v.innerHTML = `${offline() ? offNote("The faucet pays from the node. It opens here the moment the node answers.") : net && !net.faucet ? offNote("This node runs no faucet.") : ""}
+  <div class="sl-2 wide-l">
+    ${card("Faucet", `
+      ${multi() ? `<div class="wl-mb">${assetSeg()}</div>` : ""}
+      <div class="wl-num"><b>${amt(amount, a, 2)}</b><small>${esc(tk(a))} per request</small></div>
+      <div class="btns sl-gap"><button class="btn primary lg" id="drip" type="button" ${wait > 0 || off ? "disabled" : ""}>${wait > 0 ? `Next request in ${fmtWait(wait)}` : `${IC.faucet}Request ${amt(amount, a, 2)} ${esc(tk(a))}`}</button></div>
+      <p class="sl-note" id="dripmsg">${wait > 0 ? "This browser asked recently. The faucet allows one request per address every 12 hours." : "Paid to your quantum address from coins the node mined itself."}</p>`)}
+    ${col(card("Reserve", `<dl class="sl-dl"><dt>Faucet balance</dt><dd id="fzfree">${net?.faucet ? `${amt(net.faucet.unlocked, 0, 0)} ${esc(tk(0))}` : "—"}</dd><dt>Still maturing</dt><dd id="fzlock">${net?.faucet ? `${amt(net.faucet.locked, 0, 0)} ${esc(tk(0))}` : "—"}</dd><dt>Limit</dt><dd>1 per address / 12 h</dd></dl>`),
+      card(`What ${esc(tk(0))} is`, `<ul class="sl-ul"><li>Test coins of the sealed lane testnet. They have no value and never become $OMBRA.</li><li>Use them to try sealed transfers, contacts and the explorer's in-browser verification.</li><li>Faucet coins spend after ${L.PARAMS.maturity} confirmations.</li></ul>`))}
+  </div>`;
+  bindAssetSeg(v);
+  // a request the chain does not know was never paid: it must not keep the button closed
+  if (wait > 0 && took.id && !offline()) api(`/api/tx/${took.id}`).catch((e) => { if (/not found/i.test(e.message)) { delete PF.drips[a]; saveF(); if (view === "faucet") rerender(); } });
+  $("#drip").onclick = async () => {
+    const b = $("#drip"), m = $("#dripmsg");
+    b.disabled = true;
+    try {
+      const r = await drip(a);
+      PF.drips = { ...(PF.drips || {}), [a]: { t: Date.now(), id: r.id } }; saveF();
+      m.innerHTML = `On its way: ${amt(r.amount, a, 2)} ${esc(tk(a))} in ${txLink(r.id)}. It shows up after the next block.`;
+      m.className = "sl-note ok";
+      b.textContent = "Requested";
+    } catch (e) {
+      m.textContent = e.message; m.className = "sl-note err";
+      const h = /this address already/i.test(e.message) && Number(/in (\d+) h/.exec(e.message)?.[1] || 12);
+      if (h) { PF.drips = { ...(PF.drips || {}), [a]: { t: Date.now() - (12 - h) * 3600e3 } }; saveF(); } else b.disabled = false;
+    }
+  };
+};
+
+let ctEdit = -1, ctQuery = "";
+RENDER.contacts = (v) => {
+  const list = CT.map((c, i) => ({ ...c, i })).filter((c) => !ctQuery || (c.name + " " + c.address + " " + (c.note || "")).toLowerCase().includes(ctQuery));
+  const editing = ctEdit >= 0 ? CT[ctEdit] : ctEdit === -2 ? { name: "", address: "", note: "" } : null;
+  v.innerHTML = `<div class="${editing ? "sl-2 wide-l" : ""}">
+    ${card(`Contacts · ${CT.length}`, `
+      <div class="field wl-mb"><input class="input" id="ctq" placeholder="Search names or addresses" value="${esc(ctQuery)}" aria-label="Search contacts"></div>
+      <div class="wl-hist">${list.length ? list.map((c) => `<div class="wl-ct"><span class="wl-av">${avatarSvg(c.address)}</span><span><b>${esc(c.name)}</b><code>${esc(short(c.address, 12, 6))}</code>${c.note ? `<small>${esc(c.note)}</small>` : ""}</span>
+        <span class="acts"><button class="btn sm primary" data-pay="${c.i}" type="button">Pay</button><button class="wl-ib" data-cpy="${c.i}" type="button" title="Copy address" aria-label="Copy address">${IC.copy}</button><button class="wl-ib" data-ed="${c.i}" type="button" title="Edit" aria-label="Edit">${IC.edit}</button><button class="wl-ib" data-del="${c.i}" type="button" title="Delete" aria-label="Delete">${IC.trash}</button></span></div>`).join("")
+        : empty(CT.length ? "No match." : "Save the people you pay. Names stay in this browser and are never attached to a transfer.")}</div>`, "", `<button class="btn sm primary" id="ctadd" type="button">${IC.plus}Add contact</button>`)}
+    ${editing ? card(ctEdit >= 0 ? "Edit contact" : "New contact", `
+      <div class="field"><label for="cn">Name</label><input class="input" id="cn" maxlength="40" value="${esc(editing.name)}" placeholder="Who is this"></div>
+      <div class="field"><label for="ca">Address</label><textarea class="input" id="ca" rows="4" spellcheck="false" placeholder="ombq1… or omb1…">${esc(editing.address)}</textarea></div>
+      <div class="field"><label for="cno">Note · optional</label><input class="input" id="cno" maxlength="80" value="${esc(editing.note || "")}" placeholder="What you pay them for"></div>
+      <p class="sl-note err" id="cmsg"></p>
+      <div class="btns sl-gap"><button class="btn primary sm" id="csave" type="button">${IC.check}Save contact</button><button class="btn sm" id="ccancel" type="button">Cancel</button></div>`) : ""}
+  </div>`;
+  $("#ctq").oninput = (e) => { ctQuery = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; RENDER.contacts(v); const q = $("#ctq"); q.focus(); q.setSelectionRange(pos, pos); };
+  $("#ctadd").onclick = () => { ctEdit = -2; RENDER.contacts(v); $("#cn").focus(); };
+  $$("[data-pay]", v).forEach((b) => (b.onclick = () => { sendTo = CT[+b.dataset.pay].address; location.hash = "#/send"; }));
+  $$("[data-cpy]", v).forEach((b) => (b.onclick = () => copy(CT[+b.dataset.cpy].address, "Address copied")));
+  $$("[data-ed]", v).forEach((b) => (b.onclick = () => { ctEdit = +b.dataset.ed; RENDER.contacts(v); }));
+  $$("[data-del]", v).forEach((b) => (b.onclick = () => { const c = CT[+b.dataset.del]; if (!confirm(`Delete ${c.name}?`)) return; CT.splice(+b.dataset.del, 1); saveC(); ctEdit = -1; RENDER.contacts(v); }));
+  if (editing) {
+    $("#ccancel").onclick = () => { ctEdit = -1; RENDER.contacts(v); };
+    $("#csave").onclick = () => {
+      const name = $("#cn").value.trim(), address = $("#ca").value.trim().replace(/\s+/g, ""), note = $("#cno").value.trim();
+      if (!name) return ($("#cmsg").textContent = "Give the contact a name.");
+      if (!L.isAddress(address)) return ($("#cmsg").textContent = "That is not an OMBRA address.");
+      if (address === W.quantum || address === W.classic) return ($("#cmsg").textContent = "That is this wallet's own address.");
+      const dup = CT.findIndex((c) => c.address === address);
+      if (dup >= 0 && dup !== ctEdit) return ($("#cmsg").textContent = `Already saved as ${CT[dup].name}.`);
+      const row = { name, address, note, at: Date.now() };
+      if (ctEdit >= 0) CT[ctEdit] = row; else CT.unshift(row);
+      saveC(); ctEdit = -1; toast("Contact saved"); RENDER.contacts(v);
+    };
+  }
+};
+
+let draft = null;
+RENDER.profile = (v) => {
+  draft = { ...P };
+  v.innerHTML = `<div class="sl-2 wide-l">
+    ${card("Edit profile", `
+      <div class="wl-profile"><label class="wl-av l wl-avdrop" id="avdrop" title="Upload a photo"><span id="avprev"></span><input type="file" id="avfile" accept="image/*" hidden></label>
+        <div><b>Profile photo</b><p class="sl-note">Square crop, 320 px. Drop an image on it or pick one.</p>
+          <div class="sl-row wl-mt"><button class="btn sm" id="avpick" type="button">${IC.upload}Upload photo</button><button class="btn sm" id="avrm" type="button">${IC.trash}Remove</button></div></div>
+      </div>
+      <div class="field"><label>Cover</label><div class="sl-row"><label class="btn sm wl-file">${IC.camera}Upload a cover<input type="file" id="cvfile" accept="image/*" hidden></label><button class="btn sm" id="cvrm" type="button">Use the lane at night</button></div></div>
+      <div class="wl-f2 sl-gap">
+        <div class="field"><label for="pn">Display name</label><input class="input" id="pn" maxlength="32" placeholder="Your name"></div>
+        <div class="field"><label for="pu">Username</label><div class="wl-pre"><span>@</span><input class="input" id="pu" maxlength="20" placeholder="handle"></div></div>
+      </div>
+      <div class="field"><label for="pb">Bio · <span id="pbn">0/160</span></label><textarea class="input wl-bioin" id="pb" rows="3" maxlength="160" placeholder="A line about you"></textarea></div>
+      <div class="wl-f2">
+        <div class="field"><label for="px">X</label><div class="wl-pre"><span>${IC.x}</span><input class="input" id="px" maxlength="15" placeholder="handle"></div></div>
+        <div class="field"><label for="pt">Telegram</label><div class="wl-pre"><span>${IC.tg}</span><input class="input" id="pt" maxlength="32" placeholder="handle"></div></div>
+      </div>
+      <p class="sl-note err" id="pmsg"></p>
+      <div class="sl-row sl-gap"><button class="btn primary" id="psave" type="button">${IC.check}Save profile</button><span class="sl-note wl-m0" id="pdirty">Saved in this browser only.</span></div>`)}
+    ${col(`<section class="card wl-idc" id="pfprev"></section>`,
+      card("Private by design", `<ul class="sl-ul"><li>Your name, photo and contacts live in this browser's storage, next to the encrypted wallet.</li><li>Nothing here is sent to the node, so no one can tie this profile to your address.</li><li>Moving to another browser? Export the profile and import it there.</li></ul>
+        <div class="sl-row sl-gap"><button class="btn sm" id="pexp" type="button">${IC.down}Export profile</button><label class="btn sm wl-file">${IC.upload}Import profile<input type="file" id="pimp" accept="application/json,.json" hidden></label></div>`))}
+  </div>`;
+  const F = { pn: "name", pu: "user", pb: "bio", px: "x", pt: "tg" };
+  for (const [id, k] of Object.entries(F)) {
+    const el = $("#" + id);
+    el.value = draft[k] || "";
+    el.oninput = () => {
+      let val = el.value;
+      if (k === "user" || k === "x" || k === "tg") { val = val.replace(/^@+/, "").replace(/[^A-Za-z0-9_]/g, ""); if (val !== el.value) el.value = val; }
+      draft[k] = val; dirty();
+    };
+  }
+  const pick = (input, w, h, key) => async (file) => {
+    if (!file) return;
+    try { draft[key] = await toDataUrl(file, w, h); dirty(); }
+    catch (e) { toast(e.message); }
+    input.value = "";
+  };
+  const setAv = pick($("#avfile"), 320, 320, "avatar"), setCv = pick($("#cvfile"), 1500, 500, "cover");
+  $("#avfile").onchange = (e) => setAv(e.target.files[0]);
+  $("#cvfile").onchange = (e) => setCv(e.target.files[0]);
+  $("#avpick").onclick = () => $("#avfile").click();
+  $("#avrm").onclick = () => { draft.avatar = null; dirty(); };
+  $("#cvrm").onclick = () => { draft.cover = null; dirty(); };
+  const drop = $("#avdrop");
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); setAv(e.dataTransfer.files[0]); };
+  $("#psave").onclick = () => {
+    draft.name = draft.name.trim(); draft.bio = draft.bio.trim();
+    P = { ...draft };
+    if (!store.set(kP(), P)) return ($("#pmsg").textContent = "Browser storage is full. Try a smaller photo.");
+    paintWho(); toast("Profile saved"); dirty(false);
+  };
+  $("#pexp").onclick = () => download(new Blob([JSON.stringify({ app: "ombra-dashboard", type: "profile", v: 1, profile: P, contacts: CT }, null, 1)], { type: "application/json" }), "ombra-profile.json");
+  $("#pimp").onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (j.type !== "profile" || !j.profile) throw new Error("This is not an OMBRA profile file.");
+      P = { ...PROFILE0, ...j.profile };
+      if (Array.isArray(j.contacts)) { const seen = new Set(CT.map((c) => c.address)); for (const c of j.contacts) if (c && L.isAddress(c.address) && !seen.has(c.address)) { CT.push({ name: String(c.name || "").slice(0, 40), address: c.address, note: String(c.note || "").slice(0, 80), at: Date.now() }); seen.add(c.address); } saveC(); }
+      saveP(); paintWho(); toast("Profile imported"); RENDER.profile(v);
+    } catch (err) { toast(err.message); }
+  };
+  dirty(false);
+};
+function dirty(on = true) {
+  if (!draft) return;
+  $("#avprev").innerHTML = avatarHtml(draft);
+  $("#pbn").textContent = `${(draft.bio || "").length}/160`;
+  $("#pfprev").innerHTML = `${idCard(draft, `${draft.user ? "@" + esc(draft.user) + " · " : ""}${esc(short(W.quantum, 10, 6))}`)}
+    <p class="wl-bio">${draft.bio?.trim() ? esc(draft.bio) : "Your bio shows here."}</p>
+    <div class="sl-row"><span class="sl-tag q">quantum sealed</span>${draft.x ? `<span class="sl-tag">@${esc(draft.x)} on X</span>` : ""}${draft.tg ? `<span class="sl-tag">@${esc(draft.tg)} on Telegram</span>` : ""}</div>`;
+  const d = $("#pdirty");
+  if (d) { d.textContent = on ? "Unsaved changes" : "Saved in this browser only."; d.className = on ? "sl-note warn wl-m0" : "sl-note wl-m0"; }
+}
+async function toDataUrl(file, w, h) {
+  if (!/^image\//.test(file.type)) throw new Error("Pick an image file.");
+  if (file.size > 20e6) throw new Error("That image is over 20 MB.");
+  const bmp = await createImageBitmap(file);
+  const s = Math.max(w / bmp.width, h / bmp.height), sw = w / s, sh = h / s;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, w, h);
+  bmp.close?.();
+  let url = c.toDataURL("image/webp", 0.86);
+  if (!url.startsWith("data:image/webp")) url = c.toDataURL("image/jpeg", 0.86);
+  return url;
+}
+
+const autoLock = () => card("Auto-lock", `<p>Lock the wallet after a quiet spell.</p><div class="sl-seg">${[0, 5, 15, 30, 60].map((m) => `<button type="button" data-al="${m}" aria-pressed="${(PF.autolock || 0) === m}">${m ? m + " min" : "Off"}</button>`).join("")}</div>`);
+const bindAutoLock = (v) => $$("[data-al]", v).forEach((b) => (b.onclick = () => { PF.autolock = +b.dataset.al; saveF(); $$("[data-al]", v).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); toast(PF.autolock ? `Auto-lock after ${PF.autolock} min` : "Auto-lock off"); }));
+RENDER.security = (v) => {
+  if (LINKED) return securityLinked(v);
+  v.innerHTML = `<div class="sl-2">
+    ${col(card("Recovery words", `<p>The 24 words are the wallet. They are stored here encrypted with your password; type it to see them.</p>
+        <form class="sl-row" id="wf"><span class="wl-grow"><input class="input" type="password" id="wpw" placeholder="Password" autocomplete="current-password"></span><button class="btn sm primary" id="wshow" type="submit">${IC.eye}Show words</button></form>
+        <div id="wout"></div>
+        <div class="wl-checks sl-gap"><div class="wl-ck ${PF.backedUp ? "" : "warn"}"><i>${PF.backedUp ? "✓" : "!"}</i><span><b>${PF.backedUp ? "Written down" : "Not confirmed yet"}</b><small>${PF.backedUp ? "You confirmed the 24 words are stored off this computer." : "Show the words, write them on paper, then confirm."}</small></span></div></div>`),
+      card("Change password", `<div class="field"><label for="op">Current password</label><input class="input" type="password" id="op" autocomplete="current-password"></div>
+        <div class="wl-f2 sl-gap"><div class="field"><label for="np">New password</label><input class="input" type="password" id="np" autocomplete="new-password" placeholder="at least 8 characters"></div><div class="field"><label for="np2">Repeat</label><input class="input" type="password" id="np2" autocomplete="new-password"></div></div>
+        <p class="sl-note" id="cpmsg"></p><div class="btns sl-gap"><button class="btn sm primary" id="cpgo" type="button">${IC.check}Change password</button></div>`))}
+    ${col(autoLock(),
+      card("Backup file", `<p>A JSON file with the wallet still encrypted by your password. Handy for a second browser; the 24 words remain the real backup.</p>
+        <div class="btns"><button class="btn sm" id="bkdl" type="button">${IC.down}Download encrypted backup</button></div>`),
+      card("This browser", `<p>Remove the encrypted wallet from this browser. The coins stay on chain; only the 24 words or a backup bring them back.</p>
+        <label class="sl-check"><input type="checkbox" id="rmall"><span>Also remove the profile, contacts and settings</span></label>
+        <div class="sl-row sl-gap"><button class="btn sm danger" id="rmw" type="button">${IC.trash}Remove wallet from this browser</button><button class="btn sm" id="lk2" type="button">${IC.lock}Lock now</button></div>`))}
+  </div>`;
+  eyes(v);
+  $("#wf").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const w = await revealWords($("#wpw").value);
+      $("#wpw").value = "";
+      $("#wout").innerHTML = `${wordsHtml(w)}<div class="sl-row">${PF.backedUp ? "" : `<button class="btn sm primary" id="wok" type="button">${IC.check}I wrote them down</button>`}<button class="btn sm" id="whide" type="button">Hide</button></div>`;
+      $("#whide").onclick = () => ($("#wout").innerHTML = "");
+      $("#wok") && ($("#wok").onclick = () => { PF.backedUp = true; saveF(); toast("Marked as written down"); RENDER.security(v); });
+    } catch (err) { toast(err.message); }
+  };
+  $("#cpgo").onclick = async () => {
+    const m = $("#cpmsg"), np = $("#np").value;
+    m.className = "sl-note err";
+    if (np.length < 8) return (m.textContent = "The new password needs at least 8 characters.");
+    if (np !== $("#np2").value) return (m.textContent = "The new passwords do not match.");
+    try { await changePassword($("#op").value, np); m.textContent = "Password changed."; m.className = "sl-note ok"; $("#op").value = $("#np").value = $("#np2").value = ""; }
+    catch (e) { m.textContent = e.message; }
+  };
+  bindAutoLock(v);
+  $("#bkdl").onclick = () => download(new Blob([JSON.stringify({ app: "ombra-dashboard", type: "encrypted-vault", v: 1, network: L.PARAMS.network || "", created: new Date().toISOString(), vault: store.get(VAULT) }, null, 1)], { type: "application/json" }), "ombra-wallet-backup.json");
+  $("#lk2").onclick = lock;
+  $("#rmw").onclick = () => {
+    if (!confirm("Remove this wallet from the browser? Without the 24 words or a backup file the coins cannot be recovered.")) return;
+    store.del(VAULT);
+    if ($("#rmall").checked) { store.del(kP()); store.del(kC()); store.del(kF()); store.del(W.ckey); }
+    location.hash = ""; location.reload();
+  };
+};
+
+function securityLinked(v) {
+  const old = LINKED.old, name = esc(LINKED.name);
+  v.innerHTML = `<div class="sl-2">
+    ${col(card("Connected wallet", `<div class="wl-ct wl-ct0"><span class="wl-av wl-avi">${LINKED.icon ? `<img src="${esc(LINKED.icon)}" alt="">` : IC.wallet}</span><span><b>${name}</b><code>${esc(LINKED.account)}</code></span><span></span></div>
+        <dl class="sl-dl"><dt>Wallet code</dt><dd>${esc(walletCode(W.tag))}</dd></dl>
+        ${old ? `<p class="sl-note warn">This is an older test wallet, made from the signature alone. Anyone holding that account's key, today or after it is broken, can open it. Lock the wallet, connect again and choose a password: you get a new wallet, and you can send these coins to it.</p>`
+        : `<ul class="sl-ul sl-gap"><li>This OMBRA wallet is made from a signature of that account and your OMBRA password. Neither is stored in this browser, and nobody can reset the password.</li><li>The same account and password open the same wallet on any device, here and on the bridge. The same wallet code means the password was typed right.</li><li>Sign the OMBRA message and type this password only on ombrafi.xyz.</li></ul>`}`),
+      card("Recovery words", `<p>You can also write this wallet down as 24 words, for example to open it without ${name}. The words alone open the wallet, so keep them off this computer.</p>
+        ${old ? "" : `<form id="lkf"><input type="text" name="username" autocomplete="username" value="${esc(LINKED.account)}" hidden>${pwField("lkp", "OMBRA password", "current-password")}</form>`}
+        <div class="btns sl-gap"><button class="btn sm primary" id="lkw"${old ? ' type="button"' : ` type="submit" form="lkf"`}>${IC.eye}Sign to show 24 words</button></div><div id="wout"></div>`))}
+    ${col(autoLock(),
+      card("This browser", `<p>Disconnect forgets which account you used here. The coins stay on chain; the same account${old ? "" : " and password"} open them again.</p>
+        <label class="sl-check"><input type="checkbox" id="rmall"><span>Also remove the profile, contacts and settings</span></label>
+        <div class="sl-row sl-gap"><button class="btn sm danger" id="dc" type="button">${IC.close}Disconnect</button><button class="btn sm" id="lk2" type="button">${IC.lock}Lock now</button></div>`))}
+  </div>`;
+  eyes(v);
+  const show = async (e) => {
+    e?.preventDefault();
+    const b = $("#lkw");
+    if (!old && !$("#lkp").value) { toast("Type your OMBRA password first."); return $("#lkp").focus(); }
+    b.disabled = true;
+    try {
+      const sig = await signOnce(LINKED.eth, LINKED.account);
+      const r = await call({ type: "evm-seed", sig, ...(old ? { old: true } : { pw: $("#lkp").value }) });
+      if (r.tag !== W.tag) throw new Error("Wrong password.");
+      const seed = L.hexToBytes(r.seed), w = L.seedToWords(seed).split(" ");
+      seed.fill(0); r.seed = "";
+      if (!old) $("#lkp").value = "";
+      $("#wout").innerHTML = `${wordsHtml(w)}<div class="sl-row"><button class="btn sm" id="whide" type="button">Hide</button></div>`;
+      $("#whide").onclick = () => ($("#wout").innerHTML = "");
+    } catch (err) { toast(walletErr(err)); }
+    b.disabled = false;
+  };
+  if (old) $("#lkw").onclick = show;
+  else $("#lkf").onsubmit = show;
+  bindAutoLock(v);
+  $("#lk2").onclick = lock;
+  $("#dc").onclick = () => {
+    store.del(LINK); store.del(LAST); forgetEvm(LINKED.account);
+    if ($("#rmall").checked) { store.del(kP()); store.del(kC()); store.del(kF()); store.del(W.ckey); }
+    location.hash = ""; location.reload();
+  };
+}
+
+// ---------- idle auto-lock ----------
+let lastAct = Date.now();
+function startIdle() {
+  for (const ev of ["pointerdown", "keydown", "wheel", "touchstart", "mousemove"]) addEventListener(ev, () => (lastAct = Date.now()), { passive: true });
+  setInterval(() => { if (PF.autolock && Date.now() - lastAct > PF.autolock * 60e3) lock(); }, 10000);
+}
+
+// ---------- live data ----------
+const paintFaucet = () => {
+  const f = net?.faucet;
+  if (!f || !$("#fzfree")) return;
+  $("#fzfree").textContent = `${amt(f.unlocked, 0, 0)} ${tk(0)}`;
+  $("#fzlock").textContent = `${amt(f.locked, 0, 0)} ${tk(0)}`;
+};
+onChain((ev) => {
+  if (ev.stats) {
+    const wasOff = offline();
+    net = { ...net, live: true, ...ev.stats };
+    if (W.open) {
+      if (wasOff) { sync(); route(); }
+      else if (view === "overview") paintOvNet();
+      paintFaucet();
+    }
+  }
+  if ((ev.type === "block" || ev.type === "rollback") && W.open) sync();
+});
+// kept outside the view: the overview is drawn again after every sync and must not fall back to "syncing"
+function paintSync(text, ok = false) {
+  syncState = { text, ok };
+  const s = $("#ovstate");
+  if (s) { s.textContent = text; s.classList.toggle("ok", ok); }
+}
+onWallet((ev) => {
+  const line = $("#syncline");
+  if (ev.type === "progress") {
+    const k = ev.total ? ev.from / ev.total : 1;
+    if (line) { line.hidden = k >= 1; line.firstElementChild.style.width = `${Math.round(k * 100)}%`; }
+    if (k < 1) paintSync(`scanning ${Math.round(k * 100)}%`);
+  }
+  if (ev.type === "synced") {
+    if (line) line.hidden = true;
+    if (chain.stats) net = { ...net, live: true, ...chain.stats };
+    paintSync(`in sync · block ${num(chain.tip)}`, true);
+    if (!ev.firstSync) for (const o of ev.fresh.slice(-3)) toast(`${o.cb ? "Mining reward" : "Received"} +${amt(o.v, o.a ?? 0)} ${tk(o.a ?? 0)}`);
+    if (["overview", "activity", "receive"].includes(view)) rerender();
+    else if (view === "send" && $("#spnote")) $("#spnote").innerHTML = spendNote();
+  }
+  if (ev.type === "offline") paintSync("waiting for the lane");
+  if (ev.type === "error") paintSync("sync paused");
+});
+
+gate();

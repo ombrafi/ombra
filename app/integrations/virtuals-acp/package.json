@@ -1,0 +1,21 @@
+{
+  "name": "@ombrafi/virtuals-acp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OMBRA's provider on Virtuals' Agent Commerce Protocol: the agent \"Ombra\" sells ombra_credit_check and ombra_score_report, read from OMBRA's public credit records on Robinhood Chain.",
+  "type": "module",
+  "bin": { "ombra-acp": "bin/ombra-acp.mjs" },
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "start": "node bin/ombra-acp.mjs start",
+    "offerings": "node bin/ombra-acp.mjs offerings",
+    "dry-run": "node bin/ombra-acp.mjs dry-run",
+    "check-env": "node bin/ombra-acp.mjs check-env",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "@virtuals-protocol/acp-node-v2": "0.1.15" },
+  "author": "OMBRA contributors",
+  "homepage": "https://ombrafi.xyz",
+  "repository": { "type": "git", "url": "git+https://github.com/ombrafi/ombra.git", "directory": "integrations/virtuals-acp" },
+  "license": "MIT"
+}

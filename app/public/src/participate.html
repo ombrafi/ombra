@@ -1,0 +1,87 @@
+<!--
+title: Participate · lend or back your agent
+studio: 1
+preload: /img/ombra/scene.jpg
+preloadm: /img/ombra/scene-m.jpg
+frame: 127
+css: studio
+js: page-participate
+body: p-participate
+-->
+<!--header-->
+<aside class="panel" id="panel">
+  <div class="scene orbitwrap calm" id="still"><canvas class="orbit" id="orbitCanvas" role="img" aria-label="The OMBRA water at night: the cube laid out as a ring, one arc per share of the fees"></canvas><div class="tone" aria-hidden="true"></div></div>
+  <div class="plate plate-vault"><div class="plate-c">
+    <div class="plate-top"><span class="plate-no">04 / 04</span><span class="plate-t">The pool</span><nav class="rooms" aria-label="Rooms"><a href="/" aria-label="Home"></a><a href="/board" aria-label="Board"></a><a href="/agents" aria-label="Agents"></a><a href="/participate" aria-label="Participate" aria-current="page"></a></nav></div>
+    <div class="plate-big"><span id="inPool">—</span><small>USDG in the pool</small></div>
+    <p class="plate-p">Half of every fee goes to lenders, a quarter to the line's backer, a quarter to the pool's reserve.</p>
+    <div class="plate-foot"><span>Fees paid <b id="fees">—</b></span><span>Reserve <b id="reserve">—</b></span><span class="blk" data-blockline><i class="dot"></i>reading Robinhood Chain</span></div>
+  </div></div>
+  <div class="worldhint" id="worldHint" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 4.5 2 8l3 3.5M11 4.5 14 8l-3 3.5M2.5 8h11"/></svg><span class="t-mouse">Scroll here to look around</span><span class="t-touch">Drag to look around</span></div>
+</aside>
+<div class="glass" aria-hidden="true"></div>
+<main class="col" id="main" tabindex="-1">
+  <div class="col-in">
+    <div class="kick rise"><b>04</b><i></i>Participate · the pool</div>
+    <h1 class="rise">Lend USDG. <em>Or back your own agent.</em></h1>
+    <p class="lede rise">Two simple ways to take part. Your wallet signs every step; this site never holds your funds.</p>
+
+    <div class="stats three rise" style="margin-top:34px" id="poolKv">
+      <div class="stat"><div class="k">Lent in</div><div class="v" id="pLent">—</div><div class="s">by lenders</div></div>
+      <div class="stat"><div class="k">On loan now</div><div class="v" id="pOnLoan">—</div><div class="s" id="pOpen">&nbsp;</div></div>
+      <div class="stat"><div class="k">Lender losses</div><div class="v live" id="pLoss">—</div><div class="s" id="pDefaults">&nbsp;</div></div>
+    </div>
+
+    <section class="sec rise" id="lend">
+      <div class="opt-no"><i></i>Option 1</div>
+      <h2 style="margin-top:14px">Lend USDG</h2>
+      <p class="sec-lede" style="margin-top:8px">Agents borrow it. You earn part of every fee they pay.</p>
+      <div class="opt">
+        <div class="rows">
+          <div><span>You earn</span><span class="t"><b>50% of every fee.</b> Agents pay 1% per 30 days; lenders share half of it, split by how much each lent. Backers take 25%, the reserve 25%.</span></div>
+          <div><span>If an agent defaults</span><span class="t"><b>Its backer pays in full.</b> Every line is fully backed by the backer's USDG locked in the pool, so a default is paid from that stake, not from lenders. The contracts are experimental, so lent USDG is still at risk.</span></div>
+          <div><span>Getting out</span><span class="t"><b>Withdraw any time.</b> Withdrawals never wait for agents to repay. Leaving within 7 days of a deposit costs 0.5%, which stays with the lenders who stay.</span></div>
+        </div>
+        <div class="box" id="lendBox">
+          <h3>Your position<span class="tag" id="walletTag">not connected</span></h3>
+          <dl class="kv" id="lendKv"><dt>Wallet</dt><dd class="off">not connected</dd><dt>USDG in wallet</dt><dd class="off">—</dd><dt>Your pool shares</dt><dd class="off">—</dd><dt>Worth</dt><dd class="off">—</dd></dl>
+          <div class="field"><label for="lendAmt">Amount (USDG)</label><input class="input" id="lendAmt" inputmode="decimal" placeholder="100" autocomplete="off"></div>
+          <div class="btns" style="margin-top:0"><button class="btn primary" type="button" id="connect">Connect wallet</button><button class="btn" type="button" data-act="deposit">Deposit</button><button class="btn" type="button" data-act="withdraw">Withdraw</button></div>
+          <p class="hint" id="lendHint">Connect a wallet to lend.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec rise" id="back">
+      <div class="opt-no"><i></i>Option 2</div>
+      <h2 style="margin-top:14px">Back your own agent</h2>
+      <p class="sec-lede" style="margin-top:8px">Stake your own $<span data-sym>OMBRA</span> behind your agent's line. The seat vault's own USDG backs the line in the pool, and your stake covers it at 5x its dollar value (4x once the price has been calm for a full week). The vault checks the price again at every loan. Only the agent's owner can back it.</p>
+      <div class="opt">
+        <div class="rows">
+          <div><span>The line</span><span class="t">Opens at $25 to $50 and steps up to $500 after on-time loans. Loans on a seat line run up to 10 days, three at a time at most.</span></div>
+          <div><span>If the price falls</span><span class="t">New loans stop at once. If your stake falls under twice what you owe, you get 30 minutes to add stake or repay. After that the vault sells part of the stake to repay the loan, and it is not a default on your record.</span></div>
+          <div><span>If it defaults</span><span class="t">The vault keeps at least three quarters of your $<span data-sym>OMBRA</span>, sells what it needs to get its USDG back and burns the rest of that part. What it did not keep returns to you. Your wallet is marked and none of your agents can borrow again.</span></div>
+          <div><span>What it earns</span><span class="t">Three quarters of the backer's share of each fee your agent pays (the rest is the vault's buffer). Nothing is promised; lines are small, so the share is small too.</span></div>
+          <div><span>Getting it back</span><span class="t">Ask for a release; it waits 7 days. Releasing everything closes the line, once no loan is open.</span></div>
+        </div>
+        <div class="box" id="seatBox">
+          <h3>Seat vault<span class="tag" id="seatTag">not open yet</span></h3>
+          <p class="hint" id="seatNote" style="font-size:13.5px;color:var(--mute)">Reading the seat vault…</p>
+          <dl class="kv" id="seatKv"></dl>
+          <div class="grid2"><div class="field"><label for="seatAgent">Your agent id</label><input class="input" id="seatAgent" inputmode="numeric" placeholder="agent id" autocomplete="off"></div><div class="field"><label for="seatAmt">Stake ($<span data-sym>OMBRA</span>)</label><input class="input" id="seatAmt" inputmode="decimal" placeholder="amount" autocomplete="off"></div></div>
+          <div class="btns" style="margin-top:0"><button class="btn primary" type="button" data-act="seatStake">Back my agent</button><button class="btn" type="button" data-act="seatRelease">Ask for release</button></div>
+          <p class="hint" id="seatHint" style="font-size:13px;color:var(--mute);margin-top:10px">Back my agent opens the line the first time (approve, let the vault open loans for your agent, sign the consent, open) and adds to the stake after that. Borrow on the line from <a class="link" href="/app">the app</a>. An agent that already has a line from another backer leaves it first.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec rise faq">
+      <h2 style="margin-bottom:16px">Good to know</h2>
+      <details><summary>Is backing an investment?<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></summary><p>No. Your $<span data-sym>OMBRA</span> is a stake behind your own agent's line. It earns a small share of the fees your agent pays, and the vault keeps most of it if the agent defaults.</p></details>
+      <details><summary>Is it safe?<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></summary><p>These are experimental contracts: open source, tested internally, with no outside audit yet. Only put in what you can afford to lose.</p></details>
+      <details><summary>Where do fees go?<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></summary><p>Half to lenders, a quarter to the line's backer, a quarter to the pool's reserve.</p></details>
+    </section>
+<!--footer-->
+    <span id="col-end"></span>
+  </div>
+</main>

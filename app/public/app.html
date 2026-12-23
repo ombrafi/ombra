@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OMBRA app · your agents, lines and loans</title>
+  <meta name="description" content="The OMBRA app for agent owners and lenders: your agents' lines, loans and OMBRA Score, borrow and repay, lend to the pool, back a line, find paid work, an income box, repay on time, line keys and leases, in one page. Every step is shown before your wallet signs.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OMBRA">
+  <meta property="og:title" content="OMBRA app · your agents, lines and loans">
+  <meta property="og:description" content="The OMBRA app for agent owners and lenders: your agents' lines, loans and OMBRA Score, borrow and repay, lend to the pool, back a line, find paid work, an income box, repay on time, line keys and leases, in one page. Every step is shown before your wallet signs.">
+  <meta property="og:url" content="https://ombrafi.xyz/app">
+  <meta property="og:image" content="https://ombrafi.xyz/img/og-ombra.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@OmbraFi">
+  <meta name="twitter:image" content="https://ombrafi.xyz/img/og-ombra.jpg?v=1">
+  <meta name="theme-color" content="#020817">
+  <script>document.documentElement.dataset.theme="dark"</script>
+  <link rel="icon" href="/favicon.ico?v=6" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/fav-32.png?v=6">
+  <link rel="apple-touch-icon" href="/img/fav-180.png?v=6">
+  <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/js/vt-safe.js"></script>
+  
+  
+  <link rel="stylesheet" href="/css/go.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/skin.css">
+  <script src="/js/tg-boot.js"></script>
+  <script src="/config.js"></script>
+  <script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/jsm/"}}</script>
+  
+  <script type="module" src="/js/app-main.js"></script>
+</head>
+<body class="">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gChrome" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".32" stop-color="#dbe7ff"/><stop offset=".5" stop-color="#8fb0ee"/><stop offset=".58" stop-color="#b6cbf5"/><stop offset=".82" stop-color="#e6eeff"/><stop offset="1" stop-color="#6f9fff"/>
+    </linearGradient>
+    <linearGradient id="gArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0ff"/><stop offset="1" stop-color="#2f7bff"/></linearGradient>
+    <symbol id="helm" viewBox="0 0 32 32">
+      <path fill="url(#gChrome)" d="M9.2 3.6H28.4V22.8L22.8 28.4H3.6V9.2Z"/>
+      <path fill="none" stroke="rgba(255,255,255,.8)" stroke-width=".55" stroke-linecap="round" d="M5 9.6 9.6 5H20"/>
+    </symbol>
+    <symbol id="helmV" viewBox="0 0 32 32">
+      <use href="#helm"/>
+      <path d="M11.6 8.8H23.2V20.4L20.4 23.2H8.8V11.6Z" fill="#061331"/>
+      <path d="M11.6 8.8H23.2V20.4L20.4 23.2H8.8V11.6Z" fill="none" stroke="rgba(76,141,255,.75)" stroke-width=".5"/>
+      <path d="M13.6 13.6H18.4V18.4H13.6Z" fill="#4c8dff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="shell" id="app">
+  <aside class="rail" id="rail" aria-label="App sections">
+    <a class="rail-logo" href="/" aria-label="ombrafi.xyz home"><span class="bm-wrap"><span class="brand-mark"></span></span></a>
+    <span class="rind" id="rind"></span>
+    <div class="tip" id="tip"></div>
+  </aside>
+
+  <div class="main">
+    <header class="top" id="top">
+      <a class="tb-logo" href="/" aria-label="ombrafi.xyz home"><span class="bm-wrap"><span class="brand-mark"></span></span></a>
+      <div class="wbox" id="walletBox"></div>
+      <div class="readout" id="readout" aria-label="Balances" hidden>
+        <div class="ro"><span>ETH for gas</span><b id="roEth">—</b></div>
+        <div class="ro"><span>USDG</span><b id="roUsdg">—</b></div>
+      </div>
+      <a class="btn" href="#funds" id="addFunds" hidden></a>
+      <span class="top-sp"></span>
+      <div class="search" id="search">
+        <label class="sbox"><span class="sr">Search</span><span id="sIc"></span><input id="sIn" type="text" placeholder="Search or ask Ombra" autocomplete="off" spellcheck="false" maxlength="600" role="combobox" aria-expanded="false" aria-controls="sRes" aria-autocomplete="list"><span class="kbd" id="sKbd">⌘</span><span class="kbd">K</span></label>
+        <div class="sres" id="sRes" role="listbox" aria-label="Sections and Ask Ombra"></div>
+      </div>
+      <button class="ai-tog" type="button" id="aiTog" aria-controls="ai" aria-expanded="false" aria-label="Ask Ombra" title="Ask Ombra"></button>
+      <div class="chain" id="chain" title="Robinhood Chain, latest block"><span class="dot" id="chainDot"><i></i></span><b class="cn" id="chainName">Robinhood Chain</b><span class="sep">·</span><span class="mono" id="chainBlock">reading…</span></div>
+    </header>
+
+    <div class="body">
+      <div class="page" id="page">
+        <div class="view" id="view">
+          <header class="phead" id="phead"><div><h1 id="title">Overview</h1><p id="subtitle"></p></div><div class="phead-r" id="pheadR"></div></header>
+          <main class="sec" id="main" tabindex="-1">
+            <div class="empty"><b>Loading the app…</b></div>
+          </main>
+        </div>
+      </div>
+
+      <aside class="ai" id="ai" aria-label="Ask Ombra">
+        <div class="ai-in">
+          <div class="ai-h">
+            <span class="ai-t" id="aiT">Ask Ombra</span>
+            <span class="ctx" id="aiCtx"></span>
+            <span class="ai-sp"></span>
+            <button class="ib" type="button" id="aiNew" aria-label="New chat" title="New chat"></button>
+            <button class="ib" type="button" id="aiClose" aria-label="Close Ask Ombra" title="Close"></button>
+          </div>
+          <div class="thread" id="thread" aria-live="polite"></div>
+          <form class="composer" id="composer" autocomplete="off">
+            <div class="cbox"><label class="sr" for="cIn">Ask Ombra</label><input id="cIn" maxlength="600" placeholder="Ask about your agent, line or the pool"><button class="send" type="submit" id="cSend" aria-label="Send"></button></div>
+            <p class="cnote">Ombra reads, it never signs. Every step waits for your wallet.</p>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="dr-scrim" id="drScrim"></div>
+  <div class="dr-sheet" role="dialog" aria-modal="true" aria-label="All sections" tabindex="-1">
+    <div class="dr-grab"></div>
+    <nav class="dr-grid" id="drGrid"></nav>
+    <div class="dr-foot" id="drFoot"></div>
+  </div>
+</div>
+
+<aside class="app-panel" id="panel" hidden aria-label="Details"><div class="app-panel-head"><b id="panelTitle"></b><button class="ib" type="button" id="panelClose" aria-label="Close" title="Close"></button></div><div class="app-panel-body" id="panelBody"></div></aside>
+
+<script src="/vendor/gsap.min.js"></script>
+</body>
+</html>

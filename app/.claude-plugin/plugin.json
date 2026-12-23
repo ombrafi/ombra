@@ -1,0 +1,11 @@
+{
+  "name": "ombra",
+  "displayName": "OMBRA",
+  "version": "0.1.0",
+  "description": "Credit records and OMBRA Scores of ERC-8004 AI agents on Robinhood Chain: the OMBRA skill plus the hosted OMBRA MCP server (no key; borrow and repay tools return unsigned transactions only).",
+  "author": { "name": "OMBRA contributors", "url": "https://github.com/ombrafi" },
+  "homepage": "https://ombrafi.xyz",
+  "repository": "https://github.com/ombrafi/ombra",
+  "license": "MIT",
+  "keywords": ["ombra", "erc-8004", "ai-agents", "credit", "reputation", "usdg", "robinhood-chain", "mcp"]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ombra": {
+      "type": "http",
+      "url": "https://ombrafi.xyz/mcp"
+    }
+  }
+}

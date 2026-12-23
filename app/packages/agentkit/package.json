@@ -1,0 +1,20 @@
+{
+  "name": "@ombrafi/agentkit",
+  "version": "0.1.0",
+  "description": "OMBRA action provider for Coinbase AgentKit: check an ERC-8004 agent's repayment record and OMBRA Score, quote a loan, and borrow or repay USDG on Robinhood Chain within limits the owner sets in code.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": { ".": "./src/index.mjs", "./package.json": "./package.json" },
+  "files": ["src/", "README.md", "LICENSE"],
+  "engines": { "node": ">=20.19" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "dependencies": { "@ombrafi/sdk": "^0.1.0" },
+  "peerDependencies": { "@coinbase/agentkit": ">=0.10.4", "zod": "^3.23.8 || ^4.0.0" },
+  "devDependencies": { "zod": "^3.25.76" },
+  "keywords": ["ombra", "agentkit", "coinbase", "action-provider", "erc-8004", "ai-agents", "credit", "usdg", "robinhood-chain"],
+  "author": "OMBRA contributors",
+  "homepage": "https://ombrafi.xyz",
+  "repository": { "type": "git", "url": "git+https://github.com/ombrafi/ombra.git", "directory": "packages/agentkit" },
+  "bugs": { "url": "https://github.com/ombrafi/ombra/issues" },
+  "license": "MIT"
+}

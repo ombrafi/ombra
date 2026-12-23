@@ -1,0 +1,234 @@
+<!--
+title: Sealed lane docs · node API and whitepaper
+desc: How the OMBRA sealed lane works: quantum addresses with ML-KEM-768, rings of 16, hidden amounts, Argon2id proof of work, the node API at ombrafi.xyz/sealed/api, agents, the bridge, and the whitepaper.
+css: inner,sealed
+js: sealed/page-docs
+body: p-sealed p-sealed-docs
+path: /sealed/docs
+-->
+<nav class="sl-nav" id="slNav" aria-label="Sealed lane"></nav>
+<main id="main">
+  <section class="phero sm">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Sealed lane · docs</span>
+      <h1>How the lane<br><em>keeps a secret.</em></h1>
+      <p class="lede">The construction, the rules every node checks, the API this site reads, and the whitepaper. Everything here describes the code that runs the lane.</p>
+    </div>
+  </section>
+  <section class="floor tight sl-app">
+    <div class="wrap">
+      <div class="doc">
+        <nav class="toc" aria-label="On this page">
+          <div class="toc-k">Docs</div>
+          <a href="#intro">Introduction</a><a href="#start">Quick start</a><a href="#addresses">Addresses</a><a href="#outputs">Outputs</a><a href="#transfers">Transfers</a><a href="#consensus">Consensus</a><a href="#params">Parameters</a><a href="#node">Running a node</a><a href="#mining">Mining</a><a href="#api">Node API</a><a href="#security">Security model</a><a href="#token">Bridge and $OMBRA</a><a href="#agents">Agents</a>
+          <div class="toc-k">Whitepaper</div>
+          <a href="#paper">Abstract</a><a href="#wp-problem">Store now, open later</a><a href="#wp-goals">Design goals</a><a href="#wp-quantum">Against a quantum adversary</a><a href="#wp-limits">Limitations</a>
+        </nav>
+        <div>
+          <section class="sec" id="intro">
+            <h2><span class="s">01 · Introduction</span>What the sealed lane is</h2>
+            <p>The sealed lane is OMBRA's proof-of-work chain where privacy is not a setting. Every transfer hides three things: which output was spent, who received the new outputs, and how much moved. Anyone can still check that no coins were created from nothing and that nothing was spent twice.</p>
+            <p>What sets it apart is the receiver. Most private chains find a payment's receiver with elliptic-curve Diffie-Hellman. That works today, but a large quantum computer running Shor's algorithm would let anyone who knows an address go back through an archived chain and pick out every payment to it. Quantum addresses on the lane use ML-KEM-768, the lattice key-encapsulation scheme standardised by NIST as FIPS 203, so recorded payments stay closed after that day.</p>
+            <p>The node, explorer API, faucet and miner are one open-source Node.js program. The pages under ombrafi.xyz/sealed are its browser side: wallet, explorer, miner, bridge and verification.</p>
+          </section>
+
+          <section class="sec" id="start">
+            <h2><span class="s">02 · Quick start</span>From nothing to a private payment</h2>
+            <ol>
+              <li>Open <a class="ac" href="/sealed/wallet">the wallet</a> and create one. Write down the 24 words and pick a password for this browser. Or connect MetaMask, Rabby or OKX: that wallet is made from a signature of your account and a password you choose.</li>
+              <li class="only-t">Open the Faucet tab and ask for test coins. They arrive after the next block and have no value.</li>
+              <li class="only-b">Open <a class="ac" href="/sealed/bridge">the bridge</a>, connect the Robinhood Chain wallet that holds $OMBRA or USDG and lock an amount. It arrives at your sealed address, less the network fee.</li>
+              <li>Wait about five minutes. New outputs can sit in a ring once they have 10 confirmations.</li>
+              <li>Send some to a friend's ombq1… address, then open the transfer in <a class="ac" href="/sealed/explorer">the explorer</a> and press Verify.</li>
+              <li>Want more? Point <a class="ac" href="/sealed/mine">the miner</a> at your address.</li>
+            </ol>
+          </section>
+
+          <section class="sec" id="addresses">
+            <h2><span class="s">03 · Addresses</span>Two kinds of address</h2>
+            <p>A wallet is a 32-byte seed. Everything else is derived from it with domain-separated hashes:</p>
+<pre class="code">a   = H("ombra/spend", seed)     spend key, A = a·G
+b   = H("ombra/view", seed)      view key,  B = b·G
+kem = ML-KEM-768.KeyGen(SHA-512("ombra/kem" ‖ seed))</pre>
+            <table class="tbl"><thead><tr><th>Prefix</th><th>Contains</th><th>Finds payments with</th></tr></thead><tbody>
+              <tr><td>ombq1…</td><td>A, B and the 1,184-byte ML-KEM public key</td><td>ML-KEM-768 decapsulation. Sealed against Q-Day.</td></tr>
+              <tr><td>omb1…</td><td>A and B</td><td>Elliptic-curve Diffie-Hellman (r·B). Private today, not sealed against Q-Day.</td></tr>
+            </tbody></table>
+            <p>Addresses use bech32m. A quantum address is long, around 2,000 characters, because it carries a full lattice public key; wallets copy it for you. Addresses never appear on chain.</p>
+          </section>
+
+          <section class="sec" id="outputs">
+            <h2><span class="s">04 · Outputs</span>How a payment is addressed</h2>
+            <p>For every output the sender derives a fresh shared secret with the receiver:</p>
+<pre class="code">quantum: (capsule, ss) = ML-KEM-768.Encaps(kem_pk)   capsule = 1,088 bytes
+classic: r random, R = r·G, ss = r·B
+s   = H("ombra/key", ss)
+P   = s·G + A                     one-time key, unlinkable to the address
+y   = H("ombra/mask", ss)         commitment blinding
+C   = y·G + v·H                   Pedersen commitment to the amount v
+ek  = v ⊕ SHA-256("ombra/amount" ‖ ss)[0..8]
+tag = SHA-256("ombra/tag" ‖ ss)[0]   one-byte view tag for fast scanning</pre>
+            <p>The receiver's wallet tries every new output. For quantum outputs it decapsulates the capsule with its ML-KEM secret key; for classic ones it computes b·R. If the view tag matches and s·G + A equals P, the output is theirs, and the amount and blinding factor open the commitment. The one-time secret key is x = s + a.</p>
+            <p>The group is ristretto255, a prime-order group, so there are no cofactor edge cases in ring signatures or key images. H is a second generator obtained by hashing to the group, so nobody knows its discrete log with respect to G.</p>
+          </section>
+
+          <section class="sec" id="transfers">
+            <h2><span class="s">05 · Transfers</span>Rings, key images, balance</h2>
+            <h3>Rings of 16</h3>
+            <p>Each input names 16 outputs by global index: the real one plus 15 decoys picked by the wallet, sorted ascending so the position says nothing. The wallet signs with MLSAG over two rows: the one-time keys P<sub>j</sub>, and the commitment differences C<sub>j</sub> − C′, where C′ is the input's pseudo-output commitment.</p>
+            <h3>Key images</h3>
+            <p>Signing reveals I = x·H<sub>p</sub>(P). The same output always gives the same I, so nodes refuse any transfer whose key image is already on chain or waiting in the mempool.</p>
+            <h3>Balance and range</h3>
+            <p>Pseudo-output masks are chosen so that ΣC′ = ΣC<sub>out</sub> + fee·H, which nodes check without learning any amount. Each output commitment is split into 48 bit commitments, each with a two-member ring signature proving it is 0 or 1, so amounts sit between 0 and 2<sup>48</sup> − 1 and cannot wrap around the group order.</p>
+            <h3>Fees</h3>
+            <p class="only-t">0.0001 tOMBRA per started 1,000 bytes. A typical two-output transfer to quantum addresses is about 17 kB.</p>
+            <p class="only-b">A transfer moves one asset and pays its fee in that asset: 1 OMBRA or 0.001 USDG per started 1,000 bytes. A typical two-output transfer to quantum addresses is about 17 kB.</p>
+          </section>
+
+          <section class="sec" id="consensus">
+            <h2><span class="s">06 · Consensus</span>Argon2id proof of work</h2>
+            <p>A block header holds version, height, previous block id, time, Merkle root of the transfers, difficulty and nonce. Its proof of work is Argon2id over the header bytes with 2 MiB of memory and one pass. A header is valid when the 256-bit hash, read big-endian, is at most (2<sup>256</sup> − 1) / difficulty.</p>
+            <p>Difficulty retargets every block with a linearly weighted moving average over the last 45 solve times, aiming at 30 seconds. Timestamps must exceed the median of the last 11 blocks and may run at most 120 seconds ahead of a node's clock. Nodes follow the chain with the most cumulative work. Nobody signs a block: there is no validator set, no stake and no block-signing key to steal.</p>
+            <h3>Emission</h3>
+            <p class="only-t">The first transaction of each block is the coinbase. It pays 32 tOMBRA plus fees to the miner's address as a one-time output. The reward halves every 1,051,200 blocks, about a year, down to a tail of 0.5 tOMBRA. Coinbase amounts are public so anyone can audit supply; the receiver is still hidden.</p>
+            <p class="only-b">The coinbase pays the fees the block's transfers carried, in each asset, to the miner's address as one-time outputs, plus a fixed amount from the mining fund only if the genesis sets one (see <code>/sealed/api/network</code>). Every OMBRA on the lane is backed by $OMBRA locked on Robinhood Chain.</p>
+          </section>
+
+          <section class="sec" id="params">
+            <h2><span class="s">07 · Parameters</span>Constants every node checks</h2>
+            <table class="tbl"><thead><tr><th>Constant</th><th>Value</th></tr></thead><tbody>
+              <tr><td>network</td><td><span class="only-t">ombra-testnet-1</span><span class="only-b">ombra-beta-1</span></td></tr>
+              <tr><td>block time</td><td>30 s target, LWMA over 45 blocks</td></tr>
+              <tr><td>ring size</td><td>16</td></tr>
+              <tr><td>maturity</td><td>10 blocks before an output can sit in a ring</td></tr>
+              <tr><td>range proof</td><td>48 bits</td></tr>
+              <tr><td>KEM</td><td>ML-KEM-768 (FIPS 203), 1,184-byte keys, 1,088-byte capsules</td></tr>
+              <tr><td>group</td><td>ristretto255</td></tr>
+              <tr><td>proof of work</td><td>Argon2id, 2 MiB, t = 1, p = 1</td></tr>
+              <tr><td>units</td><td><span class="only-t">1 tOMBRA = 10<sup>8</sup> atomic units</span><span class="only-b">1 OMBRA = 10<sup>5</sup> atomic units · 1 USDG = 10<sup>6</sup></span></td></tr>
+              <tr><td>limits</td><td>16 inputs, 16 outputs, 250 kB per transfer, 200 transfers or 4 MB per block</td></tr>
+              <tr><td>trusted setup</td><td>none</td></tr>
+            </tbody></table>
+          </section>
+
+          <section class="sec" id="node">
+            <h2><span class="s">08 · Running a node</span>Hold the chain yourself</h2>
+<pre class="code">npm ci
+npm start                                    # own chain, built-in miner and faucet
+PEER=https://ombrafi.xyz/sealed npm start    # follow the lane, verify every block</pre>
+            <p>With PEER set, the node downloads blocks in batches and re-checks proof of work, timestamps, difficulty, every ring signature, every range proof, every balance equation and every key image before it stores anything. If the peer shows a branch with more work, the node rolls back to the fork point and follows it.</p>
+            <table class="tbl"><thead><tr><th>Variable</th><th>Meaning</th></tr></thead><tbody>
+              <tr><td>PORT</td><td>HTTP port, default 9350</td></tr>
+              <tr><td>DATA_DIR</td><td>where chain.db lives</td></tr>
+              <tr><td>MINER</td><td>0 to disable the built-in miner</td></tr>
+              <tr><td>MINER_THREADS · MINER_DUTY</td><td>threads, and the fraction of time they work</td></tr>
+              <tr><td>MINER_ADDRESS</td><td>reward address for the built-in miner</td></tr>
+              <tr><td>FAUCET</td><td>0 to disable the faucet</td></tr>
+            </tbody></table>
+          </section>
+
+          <section class="sec" id="mining">
+            <h2><span class="s">09 · Mining</span>Browser and command line</h2>
+            <p><a class="ac" href="/sealed/mine">The miner page</a> runs Argon2id in WebAssembly, one Web Worker per thread. It asks the node for a job tied to your address, searches nonces and submits a block when the hash meets the target.</p>
+<pre class="code">node tools/miner.mjs --node https://ombrafi.xyz/sealed --address ombq1… --threads 4</pre>
+            <p>The command-line miner uses Node's native Argon2id and the same job API. Each block found pays its reward to your address.</p>
+          </section>
+
+          <section class="sec" id="api">
+            <h2><span class="s">10 · Node API</span>Everything these pages read</h2>
+            <p>The node answers at <code>https://ombrafi.xyz/sealed/api/</code>. All responses are JSON; amounts are strings in atomic units.</p>
+            <table class="tbl"><thead><tr><th>Endpoint</th><th>Returns</th></tr></thead><tbody>
+              <tr><td>GET /sealed/api/status</td><td>height, tip, difficulty, hashrate, output and key-image counts, mempool size</td></tr>
+              <tr><td>GET /sealed/api/network</td><td>network name, assets, decimals, fees and the rules the node enforces</td></tr>
+              <tr><td>GET /sealed/api/events</td><td>server-sent events: block, mempool, rollback</td></tr>
+              <tr><td>GET /sealed/api/blocks?before=&amp;limit=</td><td>block summaries, newest first</td></tr>
+              <tr><td>GET /sealed/api/block/:height|:id</td><td>header, Argon2id hash, transfers</td></tr>
+              <tr><td>GET /sealed/api/tx/:id</td><td>full transfer plus resolved ring members, for in-browser verification</td></tr>
+              <tr><td>GET /sealed/api/search?q=</td><td>where a height, hash, transfer id or key image points</td></tr>
+              <tr><td>GET /sealed/api/outputs?from=&amp;limit=</td><td>outputs by global index, for wallet scanning</td></tr>
+              <tr><td>GET /sealed/api/ring?ids=</td><td>keys and commitments of the given outputs</td></tr>
+              <tr><td>GET /sealed/api/keyimages?from=</td><td>spent key images since a height, plus pending ones</td></tr>
+              <tr><td>POST /sealed/api/tx</td><td>submit a signed transfer</td></tr>
+              <tr><td>GET /sealed/api/mining/job?address=</td><td>header template, target, Argon2id parameters</td></tr>
+              <tr><td>POST /sealed/api/mining/submit</td><td>{ job, nonce } → accepted block</td></tr>
+              <tr class="only-t"><td>POST /sealed/api/faucet</td><td>{ address } → test coins, rate-limited per address</td></tr>
+              <tr><td>GET /sealed/api/sync/blocks?from=</td><td>raw blocks for peers</td></tr>
+              <tr><td>POST /sealed/mcp</td><td>read-only tools for AI agents (MCP over HTTP)</td></tr>
+            </tbody></table>
+          </section>
+
+          <section class="sec" id="security">
+            <h2><span class="s">11 · Security model</span>What holds, and against whom</h2>
+            <table class="tbl"><thead><tr><th>Property</th><th>Today</th><th>Against a quantum adversary</th></tr></thead><tbody>
+              <tr><td>receiver, ombq1</td><td>hidden</td><td>hidden: ML-KEM-768</td></tr>
+              <tr><td>receiver, omb1</td><td>hidden</td><td>exposed to anyone who knows the address</td></tr>
+              <tr><td>amount</td><td>hidden</td><td>hidden: Pedersen commitments hide perfectly, the encrypted amount is keyed by the KEM secret</td></tr>
+              <tr><td>real ring member</td><td>hidden among 16</td><td>can be revealed: key images rest on discrete log</td></tr>
+              <tr><td>no inflation</td><td>sound</td><td>rests on discrete log: binding of commitments</td></tr>
+            </tbody></table>
+            <p>Put plainly: a future quantum computer could tell which of the sixteen ring members a recorded input really spent, and in principle forge new spends. It could not tell who received a payment sent to an ombq1 address, or how much. <a class="ac" href="/sealed/qday">The Q-Day drill</a> shows the difference on payments made in your browser.</p>
+            <p><b>Wallets of a connected account.</b> An EVM account shows its public key with its first transaction, and a quantum computer could compute the private key from it. So the seed takes two things: the account's signature and a password that never leaves your browser. The password goes through Argon2id (64 MiB, 3 passes, 4 lanes), salted with the signature, and every guess costs that much again. Nobody can reset it. A wallet made from 24 words does not depend on any EVM account.</p>
+            <div class="callout">The code is new and has not been audited by anyone outside the project. Keep amounts small.</div>
+          </section>
+
+          <section class="sec" id="token">
+            <h2><span class="s">12 · Bridge and $OMBRA</span>Robinhood Chain in, sealed out</h2>
+            <p>$OMBRA is the Robinhood Chain token of OMBRA. On the lane's Mainnet Beta it moves as OMBRA, a sealed coin with 5 decimals, next to USDG. The testnet coin, tOMBRA, is separate and has no value.</p>
+            <p id="ca-line">Contract address: CA coming soon. Any address posted before it shows here is fake.</p>
+            <p>The bridge contract locks $OMBRA and USDG on Robinhood Chain, and the node's bridge service pays the same amount out on the lane as a sealed output. Coins go back by sending them to the bridge's sealed address with a sealed memo naming the Robinhood address; after the lane's confirmations the operator releases them, at most once per sealed payment, never above what is locked and within a daily limit per token. The owner can pause the contract, set its limits and name the operator, but it has no function that takes locked funds.</p>
+            <p id="br-line">The bridge contract address shows here once it is deployed on Robinhood Chain.</p>
+          </section>
+
+          <section class="sec" id="agents">
+            <h2><span class="s">13 · Agents</span>A wallet for an AI agent</h2>
+            <p>The agent wallet is a small program in the repository (<code>agent/</code>) that speaks MCP. It runs on your machine and holds a sealed wallet of its own. The agent can read the balance, ask to be paid, pay and check what arrived. No tool returns the seed, and none changes a limit.</p>
+<pre class="code">node agent/cli.mjs init                                   # a new wallet, shows its 24 words
+node agent/cli.mjs limits --per-payment 1 --per-day 5     # turn sending on
+node agent/cli.mjs allow add vendor ombq1…                # name a receiver
+node agent/cli.mjs allow only                             # pay nobody else
+claude mcp add ombra-wallet -- node "$PWD/agent/stdio.mjs"</pre>
+            <p><b>Limits</b> are off until you set them, checked in code before a payment is built, per asset and per network, over the last 24 hours with fees included. <b>Payment keys</b>: a payment sent with an order number is never sent twice. <b>Requests</b>: each payment request has its own ombq1 address, derived from the seed and the request's number, so two payers cannot link their payments. Set <code>OMBRA_NODE</code> to read the chain from a node of your own.</p>
+            <p>Without a wallet, <code>https://ombrafi.xyz/sealed/mcp</code> answers the read-only tools. <a class="ac" href="/sealed/agents">The agents page</a> calls it live.</p>
+          </section>
+
+          <section class="sec" id="paper">
+            <h2><span class="s">Whitepaper · abstract</span>Sealed now, sealed after Q-Day</h2>
+            <p class="abstract">Blockchains are permanent and copied by everyone, so their privacy has to last as long as the data does. Private payment systems in use today locate a payment's receiver with elliptic-curve Diffie-Hellman, which a large quantum computer breaks. Whoever archives such a chain today can later recover, for any known address, every payment it received. The sealed lane is a proof-of-work chain that keeps every transfer private by default and locates receivers with ML-KEM-768, a lattice key-encapsulation mechanism standardised as FIPS 203. Amounts are hidden by perfectly hiding Pedersen commitments with 48-bit range proofs; spends hide in rings of sixteen. This paper describes the construction, the consensus rules, and what the design does and does not protect against a quantum adversary.</p>
+          </section>
+          <section class="sec" id="wp-problem">
+            <h2><span class="s">Whitepaper · 1</span>Store now, open later</h2>
+            <p>A ledger is replicated by design. Nothing published to it can be withdrawn, and anyone can keep a complete copy indefinitely at negligible cost. Privacy on such a ledger has to resist not only today's adversary but every adversary who will ever hold that copy.</p>
+            <p>In a typical private payment the sender publishes an ephemeral key R = r·G with each output, and the receiver recognises the payment by computing b·R with their private view key b. Security rests on discrete logarithms, which Shor's algorithm computes efficiently on a large enough quantum computer. Given a receiver's view key B, such a machine recovers b and, with it, every payment to that receiver in any archived copy, amounts included.</p>
+            <p>Not every part of a private transaction leaks that way. Hiding commitments to amounts are information-theoretically hiding; nothing can open them later. The weak point is payment detection, the step that tells a receiver which outputs are theirs. The sealed lane replaces that step.</p>
+          </section>
+          <section class="sec" id="wp-goals">
+            <h2><span class="s">Whitepaper · 2</span>Design goals</h2>
+            <ul>
+              <li><b>Privacy is mandatory.</b> There is no transparent transaction type, so no anonymity set split between users who opted in and users who did not.</li>
+              <li><b>Receivers and amounts survive Q-Day.</b> A full archive plus a future quantum computer should not reveal who received a payment sent to a quantum address, or how much.</li>
+              <li><b>No trusted setup.</b> Every proof verifies against public parameters derived by hashing.</li>
+              <li><b>No privileged signers.</b> Ordering comes from proof of work; no key whose theft lets someone rewrite blocks.</li>
+              <li><b>Verifiable by anyone.</b> Every transfer can be re-checked in a browser from data the node serves.</li>
+            </ul>
+          </section>
+          <section class="sec" id="wp-quantum">
+            <h2><span class="s">Whitepaper · 3</span>Against a quantum adversary</h2>
+            <p>Consider an adversary that holds a complete archive of the chain and, at some future time, can compute discrete logarithms in ristretto255.</p>
+            <ul>
+              <li><b>Receivers on quantum addresses remain hidden.</b> Linking an output to an address requires ss, which ML-KEM-768 protects. Discrete logs of P or A do not help: for any candidate address, P − A has some discrete log, and nothing on chain singles out the right one without ss.</li>
+              <li><b>Amounts remain hidden.</b> Pedersen commitments and the bit commitments in range proofs are perfectly hiding, and two-key ring signatures are perfectly anonymous. The encrypted amount is keyed by ss.</li>
+              <li><b>Spend anonymity does not survive.</b> With discrete logs the adversary can compute the key image of every ring member and identify the real input. This links the spent output to the transfer; it does not reveal its owner or value.</li>
+              <li><b>Soundness does not survive.</b> Knowing log<sub>G</sub>(H) breaks the binding of commitments, which would allow inflation once such a machine exists.</li>
+            </ul>
+            <p>What leaks from an archive leaks permanently and to everyone, so the receiver and the amount are sealed first. Soundness can be changed by a protocol upgrade when it is needed; recorded privacy cannot.</p>
+          </section>
+          <section class="sec" id="wp-limits">
+            <h2><span class="s">Whitepaper · 4</span>Limitations</h2>
+            <p>The implementation is new and unaudited. Ring members are chosen by the wallet from a mix of recent and historical outputs; decoy selection is an open item. Quantum addresses are long because they carry a full ML-KEM public key. The browser wallet downloads every output and scans locally, so the node never learns which outputs belong to it; when spending, it requests only the sixteen ring members together, the same set the transfer later publishes.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

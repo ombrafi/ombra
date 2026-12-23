@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ombra",
+  "version": "0.1.0",
+  "description": "OMBRA for Hermes Agent: check any ERC-8004 agent's credit record and OMBRA Score on Robinhood Chain before paying or trusting it, and quote, borrow and repay USDG with unsigned transactions. Hosted MCP server, no key.",
+  "author": { "name": "OMBRA contributors", "url": "https://github.com/ombrafi" },
+  "homepage": "https://ombrafi.xyz",
+  "repository": "https://github.com/ombrafi/ombra",
+  "license": "MIT",
+  "keywords": ["ombra", "erc-8004", "ai-agents", "credit", "reputation", "usdg", "robinhood-chain", "mcp"],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {
+        "ombra": { "trust": "untrusted" }
+      }
+    }
+  }
+}

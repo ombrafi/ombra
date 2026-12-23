@@ -1,0 +1,14 @@
+node_modules/
+data/
+data-*/
+.env
+.env.*
+*.log
+.DS_Store
+config/genesis-*.json
+# the Mainnet Beta genesis is committed so every node can check block 0
+!config/genesis-beta.json
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/

@@ -1,0 +1,60 @@
+<!--
+title: Creator fee · where every share of the $OMBRA fee goes, live
+desc: Follow the $OMBRA creator fee from Pons to the splitter, the seat vault, the team and the stock vault. Every number is read from Robinhood Chain and every row links to its transaction.
+css: inner,fees
+js: page-fees
+-->
+<main id="main">
+  <section class="phero">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Creator fee · read live from chain</span>
+      <h1>Where every share<br><em>of the fee goes.</em></h1>
+      <p class="lede">Each $<span data-sym>OMBRA</span> trade on Pons pays a creator fee, set at launch and read from the Pons factory. This page follows that money from Pons to the splitter and on to its shares: 20% to the seat vault, 10% to the stock vault, 10% buys $<span data-sym>OMBRA</span> and burns it daily, 10% to the GPU wallet and 50% to the team. Every number is read from Robinhood Chain, and every row below links to its transaction.</p>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="stats" id="fstats">
+        <div class="stat"><div class="k">Split so far</div><div class="v" data-f="split">—</div><div class="s" data-f="splitS">&nbsp;</div></div>
+        <div class="stat"><div class="k">To $<span data-sym>OMBRA</span> staking lines</div><div class="v acc" data-f="seat">—</div><div class="s" data-f="seatS">&nbsp;</div></div>
+        <div class="stat"><div class="k">USDG to lend on stocks</div><div class="v" data-f="stock">—</div><div class="s" data-f="stockS">&nbsp;</div></div>
+        <div class="stat"><div class="k">Waiting in Pons</div><div class="v" data-f="pons">—</div><div class="s" data-f="ponsS">swept by Pons, then split</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">The path</div><div><h2 class="fl-title">From a trade<br><em>to a credit line.</em></h2><p class="fl-lede">The 20% for the seat funder is fixed in the splitter and cannot be changed; the rest goes to the team's wallet. From that part the team sends 30% of the whole fee once a day, in one transaction: 10% to the stock funder, 10% buys $<span data-sym>OMBRA</span> and burns it, 10% to the GPU wallet. The team keeps the other 50%. The stock funder can only turn what it gets into USDG for the stock vault.</p></div></div>
+      <p class="hint" id="moving" hidden></p>
+      <ol class="flow" id="flow">
+        <li class="fstep"><div class="fn">1</div><div><h3>Pons hook</h3><p>The creator fee of every trade collects here until Pons sweeps it to its escrow.</p><dl class="kv"><dt>Waiting now</dt><dd data-f="ponsK">—</dd></dl></div></li>
+        <li class="fstep"><div class="fn">2</div><div><h3>OmbraFeeSplitter</h3><p>Holds the creator fee role. Anyone can call the split; OMBRA's keeper runs it. <span data-f="shareP">20%</span> goes to the seat funder, the rest to the team.</p><dl class="kv"><dt>Split so far</dt><dd data-f="splitK">—</dd><dt>Seat share now</dt><dd data-f="shareK">—</dd><dt>Market cap / 20% at</dt><dd data-f="mcK">—</dd><dt>Fees before activation, paid to the team</dt><dd data-f="earlyK">—</dd></dl><p class="fa" data-a="splitter"></p></div></li>
+        <li class="fstep split2">
+          <div class="fbranch"><div class="fn">3a</div><div><h3>Seat funder → seat vault</h3><p>Swaps its ETH to USDG and adds it to the seat vault, which backs the lines of agents whose owners stake $<span data-sym>OMBRA</span>.</p><dl class="kv"><dt>Received</dt><dd data-f="seatIn">—</dd><dt>Swapped</dt><dd data-f="seatSwapped">—</dd><dt>USDG added</dt><dd data-f="seatUsdg">—</dd><dt>ETH waiting to swap</dt><dd data-f="seatWait">—</dd><dt>Added by the team directly</dt><dd data-f="seatDirect">—</dd><dt>Seat vault USDG now</dt><dd data-f="seatFree">—</dd></dl><p class="fa" data-a="seatFunder"></p></div></div>
+          <div class="fbranch"><div class="fn">3b</div><div><h3>Team wallet</h3><p>The rest of each split. From it the team sends the daily 30%: the stock share below, the buy and burn, and the GPU wallet's share.</p><dl class="kv"><dt>Received</dt><dd data-f="teamIn">—</dd></dl><p class="fa" data-a="team"></p></div></div>
+        </li>
+        <li class="fstep"><div class="fn">4</div><div><h3>Stock funder → stock vault</h3><p>Once a day the team sends ETH equal to 10% of every split. The stock funder runs the same code as the seat funder: it swaps the ETH to USDG and adds it to the stock vault, and it has no way to send it anywhere else. The vault holds USDG, not stocks: it is the money lent to people who lock their own stock tokens as collateral.</p><dl class="kv"><dt>Committed so far</dt><dd data-f="stCommit">—</dd><dt>Received</dt><dd data-f="stIn">—</dd><dt>Still to send</dt><dd data-f="stOwed">—</dd><dt>USDG added</dt><dd data-f="stUsdg">—</dd><dt>Added by the team directly</dt><dd data-f="stDirect">—</dd><dt>Stock vault USDG now</dt><dd data-f="stockFree">—</dd></dl><p class="fa" data-a="stockFunder"></p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="floor tight" id="engine" hidden>
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">The fee engine</div><div><h2 class="fl-title">The pool's own revenue,<br><em>apart from the creator fee.</em></h2><p class="fl-lede">A quarter of every loan fee stays in the pool as its reserve. Once the reserve is over its floor, the part above can be sent here through the 48-hour timelock. A contract splits it three ways, and one part buys $<span data-sym>OMBRA</span> in small steps and burns it. USDG leaves it only through that split. Changing the shares or where a part goes waits 48 hours in public first.</p></div></div>
+      <dl class="kv"><dt>Pool reserve now</dt><dd data-e="reserve">—</dd><dt>Split so far</dt><dd data-e="split">—</dd><dt>Staked by the treasury</dt><dd data-e="treasury">—</dd><dt>Added to the pool's reserve</dt><dd data-e="back">—</dd><dt>Spent on $<span data-sym>OMBRA</span></dt><dd data-e="spent">—</dd><dt>$<span data-sym>OMBRA</span> bought and burned</dt><dd data-e="burned">—</dd><dt>Waiting to buy</dt><dd data-e="held">—</dd></dl>
+      <p class="muted fnote" data-e="rule"></p>
+      <p class="fa" data-e="router"></p><p class="fa" data-e="buyer"></p>
+    </div>
+  </section>
+
+  <section class="floor tight">
+    <div class="wrap">
+      <div class="fl-head"><div class="fl-tag">Every movement</div><div><h2 class="fl-title">The record,<br><em>newest first.</em></h2><p class="fl-lede">Read from the events of the splitter and both funders. Times are UTC.</p></div></div>
+      <div class="tblwrap"><table class="tbl" id="ftx"><thead><tr><th>Time (UTC)</th><th>What happened</th><th class="r">Amount</th><th class="r">Transaction</th></tr></thead><tbody><tr><td colspan="4" class="muted">Reading the chain…</td></tr></tbody></table></div>
+      <p class="muted fnote">Raw numbers: <a class="link" href="/api/fees">/api/fees</a> and <a class="link" href="/api/buyback">/api/buyback</a>. Contract addresses: <a class="link" href="/protocol#addresses">Protocol</a>.</p>
+    </div>
+  </section>
+</main>

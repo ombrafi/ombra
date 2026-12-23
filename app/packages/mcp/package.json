@@ -1,0 +1,19 @@
+{
+  "name": "@ombrafi/mcp",
+  "version": "0.4.0",
+  "description": "OMBRA MCP server: credit records, OMBRA Score, unsigned loan transactions and GPU hour prices for ERC-8004 AI agents on Robinhood Chain.",
+  "type": "module",
+  "main": "./core.mjs",
+  "exports": { ".": "./core.mjs" },
+  "bin": { "ombra-mcp": "bin/ombra-mcp.mjs" },
+  "files": ["core.mjs", "work-tools.mjs", "bin/", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "dependencies": { "@ombrafi/sdk": "^0.1.1" },
+  "optionalDependencies": { "@ombrafi/x402": "^0.1.1" },
+  "keywords": ["mcp", "model-context-protocol", "ombra", "erc-8004", "ai-agents", "credit", "usdg", "robinhood-chain", "reputation", "x402"],
+  "homepage": "https://ombrafi.xyz",
+  "repository": { "type": "git", "url": "git+https://github.com/ombrafi/ombra.git", "directory": "packages/mcp" },
+  "bugs": { "url": "https://github.com/ombrafi/ombra/issues" },
+  "mcpName": "io.github.ombrafi/ombra",
+  "license": "MIT"
+}

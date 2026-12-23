@@ -1,0 +1,53 @@
+// Wallet worker: holds the keys, scans outputs, builds and signs transfers off the main thread.
+// It reads the node through the site's proxy (/sealed/api/*) and never sends a key anywhere.
+import * as L from "/js/sealed/vendor/ombra.js";
+let keys = null;
+const j = async (p) => { const r = await fetch("/sealed" + p); const b = await r.json(); if (!r.ok) throw new Error(b.error || r.status); return b; };
+
+onmessage = async (e) => {
+  const m = e.data;
+  const reply = (o) => postMessage({ ...o, id: m.id });
+  try {
+    if (m.type === "init") {
+      if (m.network) L.useNetwork(m.network);
+      keys = L.keysFromSeed(L.hexToBytes(m.seed));
+      return reply({ ok: true, classic: keys.classic, quantum: keys.quantum, tag: L.bytesToHex(L.sha256(keys.A.toBytes())).slice(0, 16) });
+    }
+    // the seed of a connected account's wallet: Argon2id (64 MiB) runs here, off the main thread
+    if (m.type === "evm-seed") {
+      const E = await import("/js/sealed/vendor/evm-wallet.js");
+      const seed = m.old ? E.evmSeedV1(m.sig) : await E.evmSeed(m.sig, m.pw);
+      const tag = L.bytesToHex(L.sha256(L.keysFromSeed(seed).A.toBytes())).slice(0, 16), hex = L.bytesToHex(seed);
+      seed.fill(0);
+      return reply({ ok: true, seed: hex, tag });
+    }
+    if (!keys) throw new Error("wallet locked");
+    if (m.type === "scan") return reply({ ok: true, found: L.scanBatch(keys, m.rows) });
+    if (m.type === "build") {
+      const dest = L.decodeAddress(m.to);
+      const asset = Number(m.asset || 0);
+      const st = await j("/api/status");
+      const eligible = st.assets?.find((a) => a.id === asset)?.eligible ?? st.eligibleOutputs;
+      const inputs = [];
+      for (const o of m.inputs) {
+        // only the 16 ring members are asked for, together: the same set the transfer publishes. On a multi-asset
+        // network the decoys are positions inside the same asset.
+        const ids = L.pickRing(o.ai ?? o.g, eligible);
+        const q = L.PARAMS.multiAsset ? `asset=${asset}&ai=${ids.join(",")}` : `ids=${ids.join(",")}`;
+        const { members } = await j(`/api/ring?full=1&${q}`);
+        const row = members.find((r) => r && r.g === o.g);
+        if (!row) throw new Error(`output ${o.g} missing`);
+        const got = L.scanOutput(keys, L.outFromApi(row));
+        if (!got) throw new Error(`output ${o.g} is not ours`);
+        inputs.push({ gidx: o.g, v: got.v, mask: got.mask, x: got.x, P: L.hexToBytes(row.P), C: L.hexToBytes(row.C),
+          ring: members.map((r) => ({ gidx: r.g, P: L.hexToBytes(r.P), C: L.hexToBytes(r.C) })) });
+      }
+      const change = L.decodeAddress(keys.quantum);
+      // optional sealed memo for the receiver (the bridge reads the Robinhood address from it)
+      const memo = m.memo ? L.hexToBytes(m.memo) : undefined;
+      const { tx, fee, size } = L.buildTx({ inputs, dests: [{ addr: dest, v: BigInt(m.amount), ...(memo ? { memo } : {}) }], change, asset });
+      // no `id` key in the reply body: reply() puts the request id back
+      return reply({ ok: true, tx: L.txToJson(tx), fee: fee.toString(), size, txid: L.txId(tx) });
+    }
+  } catch (err) { reply({ ok: false, error: err.message || String(err) }); }
+};

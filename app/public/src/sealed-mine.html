@@ -1,0 +1,45 @@
+<!--
+title: Mine the sealed lane · Argon2id in a browser tab
+desc: Mine the OMBRA sealed lane from your browser. Argon2id fills memory on every try, so a laptop stays in the race, and every block pays its reward to your own sealed address.
+css: inner,sealed
+js: sealed/page-mine
+body: p-sealed p-sealed-mine
+path: /sealed/mine
+-->
+<nav class="sl-nav" id="slNav" aria-label="Sealed lane"></nav>
+<main id="main">
+  <section class="phero sm">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Sealed lane · mining</span>
+      <h1>Your CPU<br><em>is enough.</em></h1>
+      <p class="lede">Argon2id fills two mebibytes of memory on every try, so a laptop competes with whatever else is out there. Each block you find pays its coinbase to your address as a sealed output.</p>
+    </div>
+  </section>
+  <section class="floor tight sl-app">
+    <div class="wrap">
+      <div id="off" hidden><div class="card sl-off" role="status"><i></i><b>The sealed lane is not live yet</b><span>Mining starts here the moment the node answers. Your address and threads are kept.</span></div></div>
+      <div class="mn sl-gap">
+        <section class="card">
+          <div class="field"><label for="addr">Reward address</label><textarea class="input" id="addr" rows="3" spellcheck="false" placeholder="ombq1… or omb1…"></textarea></div>
+          <p class="sl-note" id="addrnote">No address yet? <a class="ac" href="/sealed/wallet">Open a wallet</a> first; its quantum address fills in here.</p>
+          <div class="field sl-gap"><label>Threads</label><div class="mn-threads" id="threads"></div></div>
+          <div class="btns sl-gap"><button class="btn primary" id="go" type="button">Start mining</button><button class="btn" id="stop" type="button" disabled>Stop</button></div>
+          <p class="sl-note">Mining uses this tab's CPU while it is open. Close the tab to stop.</p>
+        </section>
+        <section class="card">
+          <div class="sl-row" style="justify-content:space-between"><span class="sl-label acc"><i></i>Your hashrate</span><span class="sl-k2" id="netinfo"></span></div>
+          <div class="mn-rate"><b id="rate">0</b><small>H/s</small></div>
+          <div class="mn-cores" id="cores"></div>
+          <dl class="sl-dl" id="mstats"></dl>
+          <div class="mn-log" id="log"><div class="dim" data-idle="1">idle</div></div>
+        </section>
+      </div>
+      <div class="card sl-term sl-gap">
+        <div class="sl-term-bar"><span>Command-line miner · ships with the node</span><button type="button" data-copy="node tools/miner.mjs --node https://ombrafi.xyz/sealed --address ombq1… --threads 4">Copy</button></div>
+        <pre><i># same Argon2id work at native speed, on any machine with Node.js 24</i>
+node tools/miner.mjs --node https://ombrafi.xyz/sealed --address ombq1… --threads 4</pre>
+      </div>
+    </div>
+  </section>
+</main>
