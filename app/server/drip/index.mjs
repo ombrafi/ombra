@@ -118,7 +118,7 @@ export async function handleDrip(req, res, url, send) {
     catch { send(res, 503, { error: "The chain can't be read right now; try again in a minute.", code: "chain" }); return true; }
     if (BigInt(usdg) < MIN_USDG) { send(res, 409, { error: "Starter gas is for wallets with at least 5 USDG. Add USDG first, then ask again.", code: "usdg" }); return true; }
     if (BigInt(eth) >= e.amount) { send(res, 409, { error: "This wallet already holds enough ETH for its first steps.", code: "has_eth" }); return true; }
-    if (lined) { send(res, 409, { error: "This wallet already owns a OMBRA agent with a line: starter gas is for a first agent.", code: "has_line" }); return true; }
+    if (lined) { send(res, 409, { error: "This wallet already owns an OMBRA agent with a line: starter gas is for a first agent.", code: "has_line" }); return true; }
     let tx;
     try { tx = await deps.send(address, e.amount); }
     catch (err) { console.warn("[drip] send failed:", String(err?.shortMessage || err?.message || err).slice(0, 120)); send(res, 503, { error: "Starter gas couldn't be sent right now; try again later.", code: "send" }); return true; }

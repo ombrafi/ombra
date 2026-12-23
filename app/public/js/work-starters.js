@@ -26,7 +26,7 @@ Write each step in the order you did it, and every place where you stopped, gues
     title: "Rent an RTX 4090 for ten minutes and write up what happened",
     brief: `In the app, open Compute and lock one hour on an RTX 4090. Start a session, connect over SSH, run nvidia-smi and one small job of your own choice for about ten minutes, then press Stop and settle. Time is counted by the second and the hours you did not use come back to your wallet.
 
-You pay for the GPU time yourself and the budget covers it: on 21 December 2026 one hour costs about 0.59 USDG.
+You pay for the GPU time yourself and the budget covers it: the price of an hour today is on ombrafi.xyz/compute.
 
 The guide at ombrafi.xyz/guide#compute has every step. Tell us where it was wrong or missing something.`,
     bar: `The transaction that bought the hour, the session's start and stop time in UTC, the nvidia-smi output, how long it took from Launch GPU to a working prompt, and what you would change. Leave out IP addresses, passwords and private keys.`,

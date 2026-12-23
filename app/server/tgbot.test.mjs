@@ -198,7 +198,7 @@ function rig({ deployed = false, ca = "", aiReply } = {}) {
   const local = async (p) => (data[p] ? { status: 200, j: data[p] } : { status: 404, j: { error: "unknown agent" } });
   const asked = [];
   const ai = { ...AI, answer: async (o) => { asked.push(o); return aiReply || { text: "A line is credit for an agent.", kind: "ai", cost: 0.0002 }; } };
-  const cfg = () => ({ ca, deployed, contracts: {}, x: "https://x.com/OmbraFi", telegram: "https://t.me/ombrafi" });
+  const cfg = () => ({ ca, deployed, contracts: {}, x: "https://x.com/OmbraFi_xyz", telegram: "https://t.me/ombrafi" });
   const bot = createBot({ api, local, ai, cfg, gas: async () => ({ gasPrice: "20000000", block: 1, ethUsd: 3000 }), log: { log() {}, warn() {} } });
   bot.me = { id: 42, username: "ombrafi_bot" };
   return { bot, sent, deleted, calls, asked };
@@ -212,7 +212,7 @@ test("bot: /start in private opens the Mini App; in a group the app is a plain l
   await r.bot.handleUpdate(dm("/start"));
   const kb = r.sent[0].reply_markup.inline_keyboard;
   assert.deepEqual(kb[0][0], { text: "Open OMBRA", web_app: { url: "https://ombrafi.xyz/app" } });
-  assert.ok(kb.flat().some((b) => b.url === "https://x.com/OmbraFi") && kb.flat().some((b) => b.url === "https://t.me/ombrafi"));
+  assert.ok(kb.flat().some((b) => b.url === "https://x.com/OmbraFi_xyz") && kb.flat().some((b) => b.url === "https://t.me/ombrafi"));
   await r.bot.handleUpdate(grp("/start@ombrafi_bot"));
   assert.deepEqual(r.sent[1].reply_markup.inline_keyboard[0][0], { text: "Open OMBRA", url: "https://ombrafi.xyz/app" });
   assert.equal(r.sent[1].reply_parameters.message_id, 7);

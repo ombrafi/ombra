@@ -165,7 +165,7 @@ export function formatLinks(c = {}) {
     `Website: ${SITE}`,
     `App: ${MINI_APP_URL}`,
     `Guide: ${SITE}/guide`,
-    `X: ${c.x || "https://x.com/OmbraFi"}`,
+    `X: ${c.x || "https://x.com/OmbraFi_xyz"}`,
     `Channel: ${c.telegram || "https://t.me/ombrafi"}`,
     "Group: https://t.me/ombrafichat",
     c.github ? `GitHub: ${c.github}` : "",
@@ -427,7 +427,7 @@ export function createBot({ api, local, dataDir = "", ai = AI, gas = readGas, cf
     const c = cfg();
     const app = msg.chat.type === "private" ? { text: "Open OMBRA", web_app: { url: MINI_APP_URL } } : { text: "Open OMBRA", url: MINI_APP_URL };
     return reply(msg, helpText(), {
-      reply_markup: { inline_keyboard: [[app], [{ text: "Website", url: SITE }, { text: "X", url: c.x || "https://x.com/OmbraFi" }], [{ text: "Channel", url: c.telegram || "https://t.me/ombrafi" }]] },
+      reply_markup: { inline_keyboard: [[app], [{ text: "Website", url: SITE }, { text: "X", url: c.x || "https://x.com/OmbraFi_xyz" }], [{ text: "Channel", url: c.telegram || "https://t.me/ombrafi" }]] },
     });
   }
 

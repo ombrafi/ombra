@@ -1,5 +1,8 @@
 node_modules/
-/data/
+# runtime data stays local; the dev log is the one file kept (the public copy drops data/ anyway)
+!/data/
+/data/*
+!/data/devlog.json
 data-*/
 .env
 *.log

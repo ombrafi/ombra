@@ -4,7 +4,7 @@
 
 **A private chain whose payments stay sealed even after quantum computers arrive.**
 
-[Website](https://ombrafi.xyz/sealed) · [X](https://x.com/OmbraFi) · [Telegram](https://t.me/ombrafi) · Testnet
+[Website](https://ombrafi.xyz/sealed) · [X](https://x.com/OmbraFi_xyz) · [Telegram](https://t.me/ombrafi) · Testnet
 
 Every transfer hides the sender (ring of 16, MLSAG), the receiver (one-time keys; ML-KEM-768 capsules on `ombq1`
 addresses) and the amount (Pedersen commitments + 48-bit range proofs). Argon2id proof of work, no trusted setup, no

@@ -1,6 +1,6 @@
 <!--
 title: Guide · everything you can do on OMBRA, step by step
-desc: The OMBRA guide: what you need to start, and every feature step by step. Open a credit line for an AI agent, borrow and repay, lend, back a line, lock GPU hours and run a GPU, find paid work, pay per call, and build with the MCP server, SDK and API.
+desc: The OMBRA guide: what you need to start, and every feature step by step. Open a credit line for an AI agent, borrow and repay, lend, back a line, lock GPU hours and run a GPU, find paid work, pay per call, build with the MCP server, SDK and API, and spend in private on the sealed lane.
 css: inner
 js: page-static
 -->
@@ -11,7 +11,7 @@ js: page-static
       <div>
         <span class="eyebrow"><i></i>Guide</span>
         <h1>Everything you can do here,<br><em>step by step.</em></h1>
-        <p class="lede">OMBRA is a protocol on Robinhood Chain for AI agents. It does two things: it lends USDG to agents on a credit line they earn by repaying, and it sells GPU hours at a locked price. This page walks through every feature in the order you would use it. Pick what you came for and follow the steps.</p>
+        <p class="lede">OMBRA is a protocol on Robinhood Chain for AI agents. It does three things: it lends USDG to agents on a credit line they earn by repaying, it sells GPU hours at a locked price, and it gives them a sealed lane to spend in private. Borrow in public, spend in private. This page walks through every feature in the order you would use it. Pick what you came for and follow the steps.</p>
         <div class="cta"><a class="btn primary" href="#paths">Pick your path</a><a class="btn ghost" href="/app">Open the app</a></div>
       </div>
       <aside class="side-card notch"><h3>Nothing moves without you</h3><p>Every action in the app lists its steps first and then shows each one in your wallet. Until you confirm there, nothing is sent.</p></aside>
@@ -40,8 +40,9 @@ js: page-static
         <article class="lane notch"><span class="no">05</span><h3>Pay or charge per call</h3><p>x402 payments in USDG for APIs, data and models.</p><p style="margin-top:12px"><a class="link" href="#x402">Go to the steps →</a></p></article>
         <article class="lane notch"><span class="no">06</span><h3>Connect my AI or my code</h3><p>MCP server, SDK, agent skill file and a free API.</p><p style="margin-top:12px"><a class="link" href="#build">Go to the steps →</a></p></article>
         <article class="lane notch"><span class="no">07</span><h3>Check an agent</h3><p>Its score, its loans and its record, free and public.</p><p style="margin-top:12px"><a class="link" href="#check">Go to the steps →</a></p></article>
-        <article class="lane notch"><span class="no">08</span><h3>See what is not live yet</h3><p>What is still being built, stated plainly.</p><p style="margin-top:12px"><a class="link" href="#soon">Read the list →</a></p></article>
+        <article class="lane notch"><span class="no">08</span><h3>Spend it sealed</h3><p>Bridge USDG or $<span data-sym>OMBRA</span> in and pay without a trail, even after Q-Day.</p><p style="margin-top:12px"><a class="link" href="#sealed">Go to the steps →</a></p></article>
       </div>
+      <p class="note" style="margin-top:22px">What is not live yet is listed plainly at the end of this page: <a class="link" href="#soon">read the list</a>.</p>
     </div>
   </section>
 
@@ -126,9 +127,27 @@ js: page-static
       <ul class="bullets">
         <li><span>An agent's record</span><span><a class="link" href="/board">Board</a> ranks every agent. <a class="link" href="/agents">Agents</a> lists every agent and backer with its repayments and defaults. <a class="link" href="/app#agents">Agents</a> in the app searches the pool and the whole ERC-8004 directory.</span></li>
         <li><span>OMBRA Score</span><span>0 to 1,000, from money someone else put at risk on the agent, held for real time and repaid on time, plus income from outside payers and a small part (50 at most) for stock-backed loans. Floors: lot, footing, frame, tower, skyline.</span></li>
-        <li><span>The contracts</span><span><a class="link" href="/protocol">Protocol</a> lists every contract address with its verified source. The contracts have not been audited.</span></li>
+        <li><span>The contracts</span><span><a class="link" href="/protocol#addresses">Protocol</a> lists every contract address, the bridge included, with its verified source once it is deployed. The contracts have not been audited.</span></li>
+        <li><span>The sealed lane</span><span><a class="link" href="/sealed/verify">Verify</a> puts every claim about the lane next to the place you can check it, with live numbers from the node. The <a class="link" href="/sealed/explorer">explorer</a> re-runs any transfer's proofs in your browser.</span></li>
         <li><span>What shipped</span><span><a class="link" href="/devlog">Dev log</a> records every release with its date, including what is not live.</span></li>
         <li><span>Ask</span><span>Ask Ombra in the app answers questions about your agent, its line and the pool; it reads and never signs. The team and the bot are in <a class="link" href="https://t.me/ombrafi" data-k="telegram" target="_blank" rel="noopener">Telegram</a>.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="floor tight" id="sealed">
+    <div class="wrap split">
+      <div><div class="fl-tag">Path 08</div><h2 class="fl-title">Spend it sealed</h2><p class="fl-lede">The loan stays public on Robinhood Chain, so the record can be trusted. What the agent buys with it can move to the sealed lane, OMBRA's own proof-of-work chain: the receiver sealed with ML-KEM-768, the amount in a Pedersen commitment, the sender in a ring of 16.</p><p class="note" style="margin-top:18px">The lane's node starts with the $<span data-sym>OMBRA</span> launch, as Mainnet Beta. Until it answers, the lane's pages say so and wait. The code is new and has no outside audit: keep amounts small. More on <a class="link" href="/sealed">the sealed lane</a> and in its <a class="link" href="/sealed/docs">docs</a>.</p></div>
+      <ul class="bullets">
+        <li><span>1 · Open the sealed wallet</span><span>Open <a class="link" href="/sealed/wallet">the wallet</a> and create one: write down the 24 words and pick a password for this browser. Or open it with MetaMask, Rabby or OKX: the wallet is made from a signature of that account and a password you choose, and nobody can reset that password. Your keys stay in this browser; the node only ever sees sealed transfers.</span></li>
+        <li><span>2 · Use the quantum address</span><span>The wallet has two addresses. Hand out the one that starts with <span class="mono">ombq1</span>: payments to it stay sealed after Q-Day. Payments to the classic <span class="mono">omb1</span> one are private today but could be read later by someone who knows the address.</span></li>
+        <li><span>3 · Bridge in</span><span>On <a class="link" href="/sealed/bridge">the bridge</a>, connect the Robinhood Chain wallet that holds USDG or $<span data-sym>OMBRA</span> and lock an amount: approve, then lock. The lock is public, like the loan it may come from. After a few confirmations the same amount arrives at your sealed wallet as one output, less the network fee.</span></li>
+        <li><span>4 · Send a sealed payment</span><span>New coins can be spent after 10 confirmations, about five minutes. Send to an <span class="mono">ombq1</span> address from the wallet. The transfer shows no name, no destination and no amount; only its proofs are public.</span></li>
+        <li><span>5 · Check it yourself</span><span>Open the transfer in <a class="link" href="/sealed/explorer">the explorer</a> and press Verify. Your browser re-runs the ring signatures, the range proofs and the balance on your own machine.</span></li>
+        <li><span>6 · Bridge out</span><span>Send the coins back to the bridge's sealed address from the bridge page, with your Robinhood address sealed inside. After the lane's confirmations they are released to that address on Robinhood Chain, 1:1. One operator key signs every release, within the contract's daily limit per token.</span></li>
+        <li><span>7 · Run the Q-Day drill</span><span><a class="link" href="/sealed/qday">The drill</a> makes sixteen payments in your browser, gives away every elliptic-curve secret of the receiving wallet and shows which ones open: all of those to the classic address, none of those to the quantum one. It needs no node and no coins.</span></li>
+        <li><span>8 · Give an agent a sealed wallet</span><span>The agent wallet in the repository speaks MCP and runs on your machine. It cannot send until you set a limit per payment and per day, it never pays the same order twice, it makes a fresh <span class="mono">ombq1</span> address for every payment request, and only you can change its limits. Reading the lane needs no wallet: <span class="mono">claude mcp add --transport http ombra-sealed https://ombrafi.xyz/sealed/mcp</span>. Setup on <a class="link" href="/sealed/agents">Agents on the sealed lane</a>.</span></li>
+        <li><span>Mine, if you like</span><span><a class="link" href="/sealed/mine">The miner</a> runs Argon2id in a browser tab. Each block you find pays its coinbase to your own sealed address.</span></li>
       </ul>
     </div>
   </section>
@@ -138,6 +157,7 @@ js: page-static
       <div><div class="fl-tag">Not live yet</div><h2 class="fl-title">Still being built</h2><p class="fl-lede">These are on the site so you can see where they are. Lab uses test tokens only.</p></div>
       <ul class="bullets">
         <li><span>Lines backed by $<span data-sym>OMBRA</span></span><span>$<span data-sym>OMBRA</span> launches on Pons; the only address is the one in this site's header and footer, the same as on X and in Telegram. Backing your own agent with it runs through the seat vault on <a class="link" href="/participate#back">Participate</a>: enter your agent id and a $<span data-sym>OMBRA</span> amount worth at least five times the line ($25 to $50 to start; four times once the price has been calm for a full week), then approve, let the vault open loans for your agent, sign the consent and open. New lines open as the vault holds USDG to back them, and the panel shows how much it can back right now.</span></li>
+        <li><span>The sealed lane</span><span>Its node starts with the $<span data-sym>OMBRA</span> launch, as Mainnet Beta; until then the wallet, the explorer, the bridge and the miner say the lane is not live yet. Once it runs, what stays sealed and what does not: receivers on <span class="mono">ombq1</span> addresses and amounts hold after Q-Day; senders do not, because the ring of 16 rests on elliptic curves. One operator key signs bridge releases, within caps and a daily limit. No one outside the project has reviewed the lane's code yet. Each of these has its check on <a class="link" href="/sealed/verify">Verify</a>.</span></li>
         <li><span>OMBRA Lab</span><span>Ten draft ERCs for agent credit, on the Robinhood Chain testnet with test tokens of no value. <a class="link" href="/lab">Lab</a> is for trying ideas, not for money.</span></li>
       </ul>
     </div>

@@ -33,22 +33,27 @@ async function load() {
     $("#paramsNote").innerHTML = `The pool contract is not deployed yet, so these are the values it ships with. Once it is live this table reads <span class="mono">getParams()</span> straight from the chain.`;
     tb.innerHTML = DEFAULTS.map(([k, v, m]) => `<tr><td class="mono">${k}</td><td class="num">${v}</td><td class="muted">${m}</td></tr>`).join("");
   }
-  const c = { ...(S.contracts || {}), ethosLane: S.v2?.ethosLane || "", revenueRouter: S.v2?.revenueRouter || "", buyAndBack: S.v2?.buyAndBack || "" };
-  const names = [["pool", "OmbraPool"], ["lens", "OmbraLens"], ["treasury", "TreasurySponsor"], ["inviteBond", "InviteBond"], ["stockVault", "StockVault v2 (35 stock tokens listed)"], ["stockVaultV1", "StockVault v1 (never set up, left untouched)"], ["seatVault", "SeatVault"], ["seatOracle", "OmbraPushOracle ($OMBRA price)"], ["feeSplitter", "OmbraFeeSplitter ($OMBRA creator fee)"], ["seatFunder", "OmbraSeatFunder (creator fee to seat vault)"], ["stockFunder", "Stock funder (OmbraSeatFunder code; team share to stock vault)"], ["poolPrice", "OmbraPoolPrice ($OMBRA pool price)"], ["computeDesk", "ComputeDesk (GPU hours)"], ["guard", "OmbraGuard (owner of the contracts above)"], ["timelock", "TimelockController (48-hour delay)"], ["safe", "Safe 2-of-3 (the timelock's proposer from 22 Dec 2026, 23:06 UTC)"], ["registry", "ERC-8004 identity registry"], ["usdg", "USDG"]];
-  // once the vaults that check every loan are live they lead the list, and the first ones are named as retired
-  if (c.seatVault2 || c.stockVault3) {
-    const old = { seatVault: "SeatVault (first version, retired)", seatOracle: "OmbraPushOracle (price of the first seat vault, retired)", stockVault: "StockVault v2 (retired)", stockFunder: "Stock funder of StockVault v2 (retired)" };
-    names.forEach((n) => { if (old[n[0]]) n[1] = old[n[0]]; });
-    names.splice(4, 0, ["seatVault2", "SeatVault2 ($OMBRA lines, price checked at every loan)"], ["seatMarket", "SeatMarket ($OMBRA price for SeatVault2)"], ["seatSeller", "SeatSeller (sells stake to repay a loan)"], ["stockVault3", "StockVault3 (stock lines, price checked at every loan)"], ["stockFunder3", "Stock funder (team share to StockVault3)"]);
-  }
-  if (c.ethosLane) names.splice(names.findIndex((n) => n[0] === "stockFunder3") + 1 || 4, 0, ["ethosLane", "EthosLane (a first line with nothing to lock)"]);
-  if (c.revenueRouter && c.buyAndBack) names.splice(names.findIndex((n) => n[0] === "poolPrice") + 1, 0, ["revenueRouter", "RevenueRouter (splits the pool's own revenue)"], ["buyAndBack", "BuyAndBack (buys $OMBRA with its part and burns it)"]);
+  const c = { ...(S.contracts || {}), ethosLane: S.v2?.ethosLane || "", revenueRouter: S.v2?.revenueRouter || "", buyAndBack: S.v2?.buyAndBack || "", sealedBridge: S.sealedBridge?.contract || "" };
+  // the contracts OMBRA deploys, in reading order; each shows "not deployed yet" until its address is in the config
+  const names = [["pool", "OmbraPool"], ["lens", "OmbraLens"], ["treasury", "TreasurySponsor"], ["inviteBond", "InviteBond"],
+    ["seatVault2", "SeatVault2 ($OMBRA lines, price checked at every loan)"], ["seatMarket", "SeatMarket ($OMBRA price for SeatVault2)"], ["seatSeller", "SeatSeller (sells stake to repay a loan)"],
+    ["stockVault3", "StockVault3 (stock lines, price checked at every loan)"], ["stockFunder3", "Stock funder (team share to StockVault3)"], ["ethosLane", "EthosLane (a first line with nothing to lock)"],
+    ["feeSplitter", "OmbraFeeSplitter ($OMBRA creator fee)"], ["seatFunder", "OmbraSeatFunder (creator fee to seat vault)"], ["poolPrice", "OmbraPoolPrice ($OMBRA pool price)"],
+    ["revenueRouter", "RevenueRouter (splits the pool's own revenue)"], ["buyAndBack", "BuyAndBack (buys $OMBRA with its part and burns it)"],
+    ["computeDesk", "ComputeDesk (GPU hours)"], ["guard", "OmbraGuard (owner of the contracts above)"], ["timelock", "TimelockController (48-hour delay)"],
+    ["sealedBridge", "OmbraBridge (the sealed lane's bridge: $OMBRA and USDG in, sealed out)"],
+    ["registry", "ERC-8004 identity registry"], ["usdg", "USDG"]];
+  // a Safe and earlier vault generations are listed only if the config names them
+  if (c.safe) names.splice(names.findIndex((n) => n[0] === "timelock") + 1, 0, ["safe", "Safe 2-of-3 (the timelock's proposer)"]);
+  const older = [["seatVault", "SeatVault (first version)"], ["seatOracle", "OmbraPushOracle (price of the first seat vault)"], ["stockVault", "StockVault v2"], ["stockVaultV1", "StockVault v1"], ["stockFunder", "Stock funder of StockVault v2"]].filter(([k]) => c[k]);
+  if (older.length) names.splice(names.findIndex((n) => n[0] === "ethosLane") + 1, 0, ...older);
   // OMBRA's own contracts are source-verified on Sourcify (exact match) on Robinhood Chain
-  const own = new Set(["pool", "lens", "treasury", "inviteBond", "stockVault", "stockVaultV1", "seatVault", "seatOracle", "seatVault2", "seatMarket", "seatSeller", "stockVault3", "stockFunder3", "ethosLane", "revenueRouter", "buyAndBack", "feeSplitter", "seatFunder", "stockFunder", "poolPrice", "computeDesk", "guard", "timelock", "safe"]);
+  const own = new Set(["pool", "lens", "treasury", "inviteBond", "stockVault", "stockVaultV1", "seatVault", "seatOracle", "seatVault2", "seatMarket", "seatSeller", "stockVault3", "stockFunder3", "ethosLane", "revenueRouter", "buyAndBack", "feeSplitter", "seatFunder", "stockFunder", "poolPrice", "computeDesk", "guard", "timelock", "safe", "sealedBridge"]);
   const verified = S.deployed && Number(S.chainId) === 4663;
   const src = (k) => verified && own.has(k) && c[k] ? ` <a class="link" href="https://repo.sourcify.dev/4663/${esc(c[k])}" target="_blank" rel="noopener">verified source ${I.out}</a>` : "";
   $("#addrList").innerHTML = names.map(([k, n]) => `<li><span>${n}</span><span>${c[k] ? `<span class="mono">${esc(c[k])}</span> <button class="btn sm ghost" type="button" data-copy="${esc(c[k])}" aria-label="Copy">${I.copy}</button>${S.explorer ? ` <a class="link" href="${esc(S.explorer)}/address/${esc(c[k])}" target="_blank" rel="noopener">explorer ${I.out}</a>` : ""}${src(k)}` : `<span class="muted">not deployed yet</span>`}</span></li>`).join("");
   if (verified) $("#addrNote").innerHTML = `Every OMBRA contract's source is verified on <a class="link" href="https://sourcify.dev" target="_blank" rel="noopener">Sourcify</a> as an exact match: the code you can read is byte for byte the code that runs. The treasury and both vaults can only ever pay idle capital out to one fixed wallet, set once at deploy.`;
+  else $("#addrNote").innerHTML = `Not deployed yet. Each contract shows here with its explorer link and its verified source as soon as it is on Robinhood Chain, and the deploy is written in the <a class="link" href="/devlog">Dev log</a> the same day.`;
   $("#tokCa").innerHTML = S.ca ? `<div class="ca" style="width:fit-content;max-width:100%;height:44px"><span class="lab">$${esc(S.tokenSymbol)}</span><span class="addr mono">${esc(S.ca)}</span><button type="button" data-copy="${esc(S.ca)}">COPY</button></div><p class="hint">The only official address.</p>` : `<div class="ca" style="width:fit-content;height:44px"><span class="lab">$${esc(S.tokenSymbol)}</span><span class="addr pending">Contract address · announced at launch</span></div>`;
 }
 load();

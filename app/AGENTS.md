@@ -3,7 +3,7 @@
 Instructions for coding agents (Codex, Claude Code, Gemini CLI, Cursor or anything else that reads this file) working
 in the OMBRA repository. To *use* OMBRA from an agent rather than work on its code, read
 [`skills/ombra/SKILL.md`](skills/ombra/SKILL.md); Claude Code installs it as a plugin with
-`/plugin marketplace add ombrafi/ombra` then `/plugin install ombra@OmbraFi`.
+`/plugin marketplace add ombrafi/ombra` then `/plugin install ombra@ombrafi`.
 
 ## What this repository is
 

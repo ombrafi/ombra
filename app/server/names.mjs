@@ -123,7 +123,7 @@ export async function handleNames(req, res, url, send) {
       send(res, 200, { name: n, taken: !!owner, address: owner, ok: !reason && !owner, reason: reason || (owner ? "that name is taken" : "") });
       return true;
     }
-    send(res, 200, { count: Object.keys(db.byAddr).length, defaults: Array.from({ length: DEFAULTS }, (_, i) => defaultUrl(i + 1)), rules: { name: "3 to 20 letters, numbers, dot, dash, underscore", reserved: "names that could pass for OMBRA, its team or an address", picture: "a OMBRA cat (1-12) or your own PNG, JPEG or WebP up to 150 KB" }, sign: "GET /api/names/message, then POST /api/names { address, name, picture, image?, issuedAt, signature }" });
+    send(res, 200, { count: Object.keys(db.byAddr).length, defaults: Array.from({ length: DEFAULTS }, (_, i) => defaultUrl(i + 1)), rules: { name: "3 to 20 letters, numbers, dot, dash, underscore", reserved: "names that could pass for OMBRA, its team or an address", picture: "an OMBRA cat (1-12) or your own PNG, JPEG or WebP up to 150 KB" }, sign: "GET /api/names/message, then POST /api/names { address, name, picture, image?, issuedAt, signature }" });
     return true;
   }
   if (req.method !== "POST") { send(res, 405, { error: "GET or POST" }); return true; }

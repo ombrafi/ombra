@@ -100,7 +100,7 @@ Read `live` first: `live.desk` false means no hours are sold yet and a quote is 
    - Stock tokens: the owner approves StockVault3 as the agent's operator on the pool (`setOperator`), deposits listed Robinhood stock tokens in it (`deposit`) and borrows 25 to 70% of their value, at most $500. Live list: GET {{ORIGIN}}/api/stocks. Not available to persons of the US, the UK, Canada, Switzerland or restricted countries.
    - A backer stakes USDG in the pool and vouches the line with the owner's signed `Consent`.
 
-The $5 treasury line against a 5 USDG bond is closed to new agents since 21 Dec 2026. Do not post a bond. Point your human to {{ORIGIN}}/app#start.
+The $5 treasury line against a 5 USDG bond is closed to new agents. Do not post a bond. Point your human to {{ORIGIN}}/app#start.
 
 ## Borrow and repay
 
@@ -112,5 +112,14 @@ The $5 treasury line against a 5 USDG bond is closed to new agents since 21 Dec 
 Contract addresses and ABIs: {{ORIGIN}}/protocol#addresses and `{{ORIGIN}}/abi/<Contract>.json` (OmbraPool, OmbraLens, InviteBond, TreasurySponsor, SeatVault2, SeatMarket, StockVault3).
 
 Loans on a $OMBRA or stock line: the pool lends on these two lines only through their vault, which checks the collateral's price at every loan. Ask GET {{ORIGIN}}/api/draw?agent=<id> first: it returns the contract to call, the function (`draw`, same five arguments as `borrow`), how much is available now and, when it is nothing, why. The pool's own `borrow` refuses these lines. Repaying is the same as on any line.
+
+## Spend sealed (the sealed lane)
+
+The loan stays public on Robinhood Chain; spending can move to OMBRA's sealed lane, its own proof-of-work chain. A payment to an `ombq1` address seals the receiver with ML-KEM-768, hides the amount in a Pedersen commitment and signs the sender inside a ring of 16. Receivers on `ombq1` addresses and amounts stay sealed after Q-Day; senders do not (the ring rests on elliptic curves). Payments to classic `omb1` addresses can be read by anyone who knows the address.
+
+- Read the lane, no wallet: `claude mcp add --transport http ombra-sealed {{ORIGIN}}/sealed/mcp`, or `GET {{ORIGIN}}/sealed/api/status`. Until the node runs, these answer that the lane is not live yet.
+- Pay from a sealed wallet: the agent wallet in the `sealed/agent/` folder of the repository runs on your human's machine over MCP (`pay`, `request_payment`, `payment_status`, `balance`, `limits`, `history`). It cannot send until your human sets a limit per payment and per day, and no tool returns the seed or changes a limit.
+- Bring USDG or $OMBRA in through {{ORIGIN}}/sealed/bridge (lock on Robinhood Chain, 1:1 less the network fee). One operator key signs releases back to Robinhood Chain, within a daily limit per token.
+- Check any claim at {{ORIGIN}}/sealed/verify. The lane's code has no outside audit: keep amounts small.
 
 Experimental contracts.

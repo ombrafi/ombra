@@ -58,7 +58,7 @@ for (const f of readdirSync(SRC).filter((f) => f.endsWith(".html"))) {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@OmbraFi">
+  <meta name="twitter:site" content="@OmbraFi_xyz">
   <meta name="twitter:image" content="https://ombrafi.xyz/img/og-ombra.jpg?v=1">
   <meta name="theme-color" content="#020817">${preloadHead}
   <script>document.documentElement.dataset.theme="dark"</script>
@@ -68,8 +68,7 @@ for (const f of readdirSync(SRC).filter((f) => f.endsWith(".html"))) {
   <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="/js/vt-safe.js"></script>${chrome ? `
-  <script>try{var d=document.documentElement;if(location.pathname==="/"||!sessionStorage.getItem("ombra.seen"))d.classList.add("ob-loading")}catch(e){}</script>` : ""}${studioHead}
+  <script src="/js/vt-safe.js"></script>${studioHead}
   ${bare ? "" : '<link rel="stylesheet" href="/css/site.css">'}
   ${chrome ? '<link rel="stylesheet" href="/css/chrome.css">' : ""}
   ${css}

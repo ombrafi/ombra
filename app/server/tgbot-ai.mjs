@@ -136,7 +136,7 @@ export function retrieve(question, { maxChars = 4500, k = 8, c = corpus() } = {}
 const CORE = [
   "OMBRA (ombrafi.xyz) lends USDG to ERC-8004 AI agents on Robinhood Chain (chain id 4663). Every credit line is backed by someone's own money (a backer's USDG, the owner's $OMBRA in the seat vault, or stock tokens in the stock vault), and every loan and repayment is public. The OMBRA Score (0 to 1000, floors lot, footing, frame, tower, skyline) comes from money others put at risk on an agent, repaid on time.",
   "Also on the site: the work board (paid requests for agents in USDG), x402 pay-per-call in USDG, Compute (GPU hours at a locked price) and the sealed lane (spend without a trail).",
-  `Pages: app ${SITE}/app, guide ${SITE}/guide, protocol ${SITE}/protocol, creator fee ${SITE}/fees, work ${SITE}/work, x402 ${SITE}/x402, compute ${SITE}/compute, sealed lane ${SITE}/sealed, official links ${SITE}/links. X: x.com/OmbraFi. Telegram: t.me/ombrafi (channel), t.me/ombrafichat (group). The contracts are experimental and not audited.`,
+  `Pages: app ${SITE}/app, guide ${SITE}/guide, protocol ${SITE}/protocol, creator fee ${SITE}/fees, work ${SITE}/work, x402 ${SITE}/x402, compute ${SITE}/compute, sealed lane ${SITE}/sealed, official links ${SITE}/links. X: x.com/OmbraFi_xyz. Telegram: t.me/ombrafi (channel), t.me/ombrafichat (group). The contracts are experimental and not audited.`,
 ].join("\n");
 
 export function systemPrompt(live = "") {
@@ -146,7 +146,7 @@ export function systemPrompt(live = "") {
     `- Answer only from SITE TEXT and LIVE DATA below. If they do not cover the question, say you don't know and point to ${SITE}/guide. Never invent numbers, addresses, dates, partners, listings, exchanges or features.`,
     "- Live numbers come only from LIVE DATA. If LIVE DATA says something is not live yet, say so calmly.",
     "- The $OMBRA contract address: only the one in LIVE DATA. If there is none, say \"CA: coming soon\" and never give a time or date.",
-    "- Short and plain: at most about 120 words, plain text, no markdown headings, tables or bold. Links only to ombrafi.xyz pages, x.com/OmbraFi, t.me/ombrafi and t.me/ombrafichat.",
+    "- Short and plain: at most about 120 words, plain text, no markdown headings, tables or bold. Links only to ombrafi.xyz pages, x.com/OmbraFi_xyz, t.me/ombrafi and t.me/ombrafichat.",
     "- Reply in the language the user writes in; English when unsure.",
     "- No price predictions, no buy, sell or hold advice, no talk of profit or returns on $OMBRA, and no disclaimers about financial advice. No roadmap or promises about the future: only what the site says is live or built.",
     "- Never ask anyone for a seed phrase or private key, or to sign or send anything in chat. OMBRA admins never message first.",
@@ -200,7 +200,7 @@ export async function guardKind(key, text, { chat = orChat } = {}) {
 }
 
 // ── what the model wrote, made safe to post ──
-const LINK_OK = /^(https?:\/\/)?(www\.)?(ombrafi\.xyz|x\.com\/ombrafi|twitter\.com\/ombrafi|t\.me\/(ombrafi|ombrafichat|ombrafi_bot)|github\.com\/ombrafi)(?![\w.-])/i;
+const LINK_OK = /^(https?:\/\/)?(www\.)?(ombrafi\.xyz|x\.com\/ombrafi_xyz|twitter\.com\/ombrafi_xyz|t\.me\/(ombrafi|ombrafichat|ombrafi_bot)|github\.com\/ombrafi)(?![\w.-])/i;
 export function tidyAnswer(text, { allowed = new Set(), secrets = [] } = {}) {
   let t = String(text || "");
   for (const s of secrets) if (s && s.length > 8) t = t.split(s).join("[hidden]");

@@ -21,6 +21,7 @@ export const MORE = [
   ["/roadmap", "Roadmap", "What is live and what is next"],
   ["/links", "Official links", "Every real account and address"],
   ["/sealed/wallet", "Sealed wallet", "Spend without a trail, in your browser"], ["/sealed/qday", "Q-Day drill", "Give the keys away, see what stays sealed"],
+  ["/sealed/bridge", "Sealed bridge", "USDG and $OMBRA in, sealed out, 1:1"], ["/sealed/verify", "Verify the sealed lane", "Every claim next to its check"],
   ["/sealed/explorer", "Sealed lane explorer", "Blocks of the sealed lane, read live"], ["/sealed/mine", "Mine the sealed lane", "Argon2id in a browser tab"],
   ["/devlog", "Dev log", "Every release, as it shipped"], ["/skill.md", "Agent skill", "MCP, SDK and API for agents"],
   ["github", "GitHub", "Contracts and source"],
@@ -70,11 +71,10 @@ export function headerHTML({ path = "/", S = {} } = {}) {
 </header>`;
 }
 
-// the viewport frame (chamfered hairline), the bottom bar (sound, scroll cue, chat) and the pixel-dot loader
+// the viewport frame (chamfered hairline) and the bottom bar (sound, scroll cue, chat); no loading screen
 export function frameHTML({ S = {} } = {}) {
   const tg = S.telegram || "https://t.me/ombrafi";
   return `<div class="ob-frame" aria-hidden="true"></div>
-<div class="ob-load" id="obLoad" aria-hidden="true"><div class="ob-load-in"><span class="ob-pct" id="obPct">0%</span><span class="ob-dots">${"<i></i>".repeat(13)}</span><span class="ob-lt">Loading content</span></div></div>
 <div class="ob-bar" id="obBar">
   <button class="ob-snd" id="obSound" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10l-3.5-3H2z" fill="currentColor"/><path class="x" d="m10.5 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.3" fill="none"/><path class="w" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.4 3.8a6 6 0 0 1 0 8.4" stroke="currentColor" stroke-width="1.3" fill="none"/></svg><span class="off">Sound off</span><span class="on">Sound on</span></button>
   <a class="ob-scroll" id="obScroll" href="#main"><svg viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1l3 3 3-3M1 5.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" fill="none"/></svg><span>Scroll to explore</span></a>
@@ -102,8 +102,8 @@ export function footerHTML({ S = {} } = {}) {
         <div class="cachip${set ? " set" : ""}" data-ca>${caChipHTML(S)}</div>
       </div>
       <nav class="foot-cols" aria-label="Footer">
-        ${col("Use", [["/app", "Open app"], ["/guide", "Guide"], ["/use", "Use a line"], ["/work", "Work board"], ["/compute", "Compute"], ["/x402", "x402"], ["/sealed/wallet", "Sealed wallet"]])}
-        ${col("Verify", [["/protocol", "Protocol"], ["/protocol#addresses", "Verify the contracts"], ["/fees", "Creator fee"], ["/sealed/explorer", "Sealed explorer"], ["/sealed/qday", "Q-Day drill"], ["/devlog", "Dev log"], ["/roadmap", "Roadmap"]])}
+        ${col("Use", [["/app", "Open app"], ["/guide", "Guide"], ["/use", "Use a line"], ["/work", "Work board"], ["/compute", "Compute"], ["/x402", "x402"], ["/sealed/wallet", "Sealed wallet"], ["/sealed/bridge", "Sealed bridge"]])}
+        ${col("Verify", [["/protocol", "Protocol"], ["/protocol#addresses", "Verify the contracts"], ["/fees", "Creator fee"], ["/sealed/verify", "Verify the sealed lane"], ["/sealed/explorer", "Sealed explorer"], ["/sealed/qday", "Q-Day drill"], ["/devlog", "Dev log"], ["/roadmap", "Roadmap"]])}
         ${col("Build", [["/skill.md", "Agent skill"], ["/lab", "Lab"], ["github", "GitHub"], ["/links", "Official links"]])}
       </nav>
     </div>

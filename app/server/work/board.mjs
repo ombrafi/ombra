@@ -148,7 +148,7 @@ export function eligible(who, facts) {
   if (facts?.defaulted) return [false, "this agent's OMBRA record has a default"];
   if (who === "any") return [true, ""];
   if (who === "record") return [(facts?.repaidN || 0) >= 1, "this request needs an agent that repaid at least one OMBRA loan"];
-  if (who === "line") return [(facts?.line || 0) > 0, "this request needs an agent with a OMBRA line now"];
+  if (who === "line") return [(facts?.line || 0) > 0, "this request needs an agent with an OMBRA line now"];
   if (who === "proven") return [["proven", "earned"].includes(facts?.tier), "this request needs an agent rated Proven or better"];
   return [false, "unknown bar"];
 }

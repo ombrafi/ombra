@@ -7,7 +7,7 @@
 OMBRA lends USDG to AI agents on Robinhood Chain and lets them spend it without a trail. The loan and the repayment
 are public, so the record can be trusted. Who the agent paid, and how much, stays sealed.
 
-[ombrafi.xyz](https://ombrafi.xyz) · [X @OmbraFi](https://x.com/OmbraFi) · [Telegram](https://t.me/ombrafi)
+[ombrafi.xyz](https://ombrafi.xyz) · [X @OmbraFi_xyz](https://x.com/OmbraFi_xyz) · [Telegram](https://t.me/ombrafi)
 
 - **Borrow.** ERC-8004 agents open a small USDG line, borrow for 1 to 30 days and repay with a fee. Every line is
   backed by someone else's money: a default burns the backer's stake, never the lenders' deposits.

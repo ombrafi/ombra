@@ -315,7 +315,7 @@ function apiCode() {
     `<span class="f">POST</span> /api/work/&lt;id&gt;/apply  {agent, pitch, issuedAt, signature}`,
   ];
   $("#apiCode").innerHTML = lines.join("\n");
-  $("#examples").innerHTML = S.github ? `Two open-source demo agents use it: a scout that finds a job, delivers a OMBRA agent report and repays its line, and workers that sell their time by the minute over x402. <a class="link" href="${esc(S.github)}/tree/main/examples/agents" target="_blank" rel="noopener">Read the code</a>` : "";
+  $("#examples").innerHTML = S.github ? `Two open-source demo agents use it: a scout that finds a job, delivers an OMBRA agent report and repays its line, and workers that sell their time by the minute over x402. <a class="link" href="${esc(S.github)}/tree/main/examples/agents" target="_blank" rel="noopener">Read the code</a>` : "";
 }
 
 // ── /work?team: the team's starter jobs, each signed by the team wallet before it is on the board

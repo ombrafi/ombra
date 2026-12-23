@@ -138,7 +138,7 @@ function chainPill(s) {
 chainPill(M.status || undefined);
 document.addEventListener("ombra:status", (e) => chainPill(e.detail));
 
-// ── the wallet's public profile (server/names.mjs): a name and a picture (a OMBRA cat or the owner's own image), set
+// ── the wallet's public profile (server/names.mjs): a name and a picture (an OMBRA cat or the owner's own image), set
 // with one free signature; a wallet with no profile shows the OMBRA cat its address picks
 const profiles = new Map();
 const autoPic = (a) => `/img/avatars/ombra-${String((parseInt(a.toLowerCase().slice(2, 10), 16) % 12) + 1).padStart(2, "0")}.png`;
@@ -296,7 +296,7 @@ async function editProfile() {
       <p class="m-rules" id="wHint">${I("check")}<span>${RULE}</span></p>
       <div class="m-field"><span class="lab" id="wPicsLab">Picture</span>${gridHTML(st)}</div>
       <p class="m-sel" id="wSel" aria-live="polite">${selWords(st, "the cat your address picks")}</p>
-      <p class="m-note" id="wPicHint">Pick a OMBRA cat or upload your own picture (PNG, JPEG or WebP; it is cropped to a square). With none picked, your address picks a cat.</p>
+      <p class="m-note" id="wPicHint">Pick an OMBRA cat or upload your own picture (PNG, JPEG or WebP; it is cropped to a square). With none picked, your address picks a cat.</p>
       <p class="m-note">Free: one signature in your wallet, no gas, no funds move. Names that could pass for OMBRA, its team or an address are reserved.</p>
       <p class="m-err" id="wErr" aria-live="polite"></p>
     </div>
@@ -350,7 +350,7 @@ async function editProfile() {
   setTimeout(() => { inp.focus(); inp.select(); }, RM ? 0 : 100);
 }
 
-// ── an agent's picture (server/names.mjs): its owner picks a OMBRA cat or uploads one, with one free signature
+// ── an agent's picture (server/names.mjs): its owner picks an OMBRA cat or uploads one, with one free signature
 M.picV ||= {};
 /** Every image of agent #id on the page shows the new picture (the cache is busted with ?v=). */
 function bumpAgentPicture(id) {
@@ -377,7 +377,7 @@ async function editAgentPicture(id) {
       <div class="m-prev"><span class="pv-big"><img id="pvPic" src="${esc(st.url)}" alt="" width="48" height="48"><span><b>${esc(name)}</b><span>#${id}</span></span></span><span class="lab">Preview</span></div>
       <div class="m-field"><span class="lab" id="wPicsLab">Picture</span>${gridHTML(st)}</div>
       <p class="m-sel" id="wSel" aria-live="polite">${selWords(st, "the cat its id picks")}</p>
-      <p class="m-note" id="wPicHint">Pick a OMBRA cat or upload your own picture (PNG, JPEG or WebP; it is cropped to a square). With none picked, the agent's id picks a cat.</p>
+      <p class="m-note" id="wPicHint">Pick an OMBRA cat or upload your own picture (PNG, JPEG or WebP; it is cropped to a square). With none picked, the agent's id picks a cat.</p>
       <p class="m-note">Free: one signature from the agent's owner, no gas, no funds move.</p>
       <p class="m-err" id="wErr" aria-live="polite"></p>
     </div>

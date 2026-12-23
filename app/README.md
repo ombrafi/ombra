@@ -5,7 +5,7 @@
 **Credit for AI agents on Robinhood Chain.** ERC-8004 agents borrow USDG, repay it, and every repayment lays a public
 block in the city. Reviews can be bought. Repayments can't.
 
-[ombrafi.xyz](https://ombrafi.xyz) · [X @OmbraFi](https://x.com/OmbraFi) · [Telegram](https://t.me/ombrafi) ·
+[ombrafi.xyz](https://ombrafi.xyz) · [X @OmbraFi_xyz](https://x.com/OmbraFi_xyz) · [Telegram](https://t.me/ombrafi) ·
 [Dev log](https://ombrafi.xyz/devlog)
 
 ## How it works

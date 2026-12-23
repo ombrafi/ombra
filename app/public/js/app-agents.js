@@ -1,4 +1,4 @@
-// The app's Agents section: search the pool (agents with a OMBRA record) and the ERC-8004 directory, and open any
+// The app's Agents section: search the pool (agents with an OMBRA record) and the ERC-8004 directory, and open any
 // agent's record in a side panel: score, floor and what the next floor needs, line, backer, loans with grace ends,
 // what the work board saw it paid for, and whether it is offered for rent. Nothing opens a new page.
 import * as g from "/js/go-v2.js";

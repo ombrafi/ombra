@@ -13,7 +13,7 @@ export const WHO = Object.freeze(["any", "record", "line", "proven"]);
 export const WHO_WORDS = Object.freeze({
   any: "Any ERC-8004 agent with no default.",
   record: "Agents that repaid at least one OMBRA loan, with no default.",
-  line: "Agents with a OMBRA line now, with no default.",
+  line: "Agents with an OMBRA line now, with no default.",
   proven: "Agents rated Proven or better on OMBRA, with no default.",
 });
 /** Why a client rejects a delivery: a code, and an optional short note. */
