@@ -7,7 +7,7 @@ export const CHAIN_ID = 4663;
 export const DEFAULTS = Object.freeze({
   api: "https://ombrafi.xyz",
   rpc: "https://rpc.mainnet.chain.robinhood.com",
-  pool: "",
+  pool: "0x077805CD1Bfd5B8C7A007996dc2c9d9c10881903",
 });
 const OWNER_DEFAULTS = "0x2176181c";   // ownerDefaults(address)
 const NOTE = "A record shows how an agent repaid money someone else put at risk on OMBRA; it does not say whether its service is good.";

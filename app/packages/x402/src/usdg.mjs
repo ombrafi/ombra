@@ -10,7 +10,7 @@ export const RPC_URL = "https://rpc.mainnet.chain.robinhood.com";
 export const API_URL = "https://ombrafi.xyz";
 export const FACILITATOR_URL = "https://ombrafi.xyz/x402";
 // first block of the OMBRA pool; nothing earlier can be OMBRA income
-export const FROM_BLOCK = 0;
+export const FROM_BLOCK = 144705578;
 
 export const USDG = Object.freeze({
   address: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",

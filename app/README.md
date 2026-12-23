@@ -20,8 +20,26 @@ block in the city. Reviews can be bought. Repayments can't.
 
 ## Contracts (Robinhood Chain mainnet, chain 4663)
 
-Not deployed yet. The addresses appear here, and at [ombrafi.xyz/protocol](https://ombrafi.xyz/protocol#addresses), once the contracts are live.
+| Contract | Address |
+|---|---|
+| OmbraPool | `0x077805CD1Bfd5B8C7A007996dc2c9d9c10881903` |
+| OmbraLens | `0x809397AEAF41e2B2ABd45c64f9973Fc6ED001834` |
+| InviteBond | `0xb2c70A4b1E93c757c56427D57008F4795c464eDe` |
+| TreasurySponsor | `0xf7a5FA5c0609E6b9032F0c835d0480b1E1cd845E` |
+| SeatVault2 ($OMBRA lines) | not deployed yet |
+| StockVault3 (stock token lines) | `0x6bAfDD98f611ac53E6d7946A39f03E717454A4dB` |
+| EthosLane | `0xac5C0982a9dD2816D3DbfAAB9969c84E54fc06E8` |
+| ComputeDesk (prepaid GPU hours) | `0xD12A51ffC1d3D39798321D0F1fc9f42eBFe15305` |
+| RevenueRouter (fee engine) | not deployed yet |
+| BuyAndBack (fee engine) | not deployed yet |
+| OmbraFeeSplitter (creator fee) | not deployed yet |
+| TimelockController (48 hours) | `0x7B20C335F68167eba1805aA937f818150128a02d` |
+| OmbraGuard | `0xe80f8F45540f17FA04f761ab5485a2C0aA8A3493` |
+| OmbraBridge (Robinhood Chain ⇄ OMBRA) | `0xF43Ab84bD1DD918a3b75cB17F5B1A9CaD2f7dEF4` |
 
+The full list is at [ombrafi.xyz/protocol](https://ombrafi.xyz/protocol#addresses).
+
+The pool was deployed at block 144,705,578. Source on [Sourcify](https://repo.sourcify.dev/4663/0x077805CD1Bfd5B8C7A007996dc2c9d9c10881903).
 USDG: `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`. ERC-8004 identity registry: `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`.
 
 The contracts are experimental and have had no third-party audit. Read them before you trust them.

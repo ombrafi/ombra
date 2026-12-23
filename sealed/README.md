@@ -58,7 +58,7 @@ NETWORK=beta PORT=9351 npm start                                                
 
 ## Bridge (Robinhood Chain ⇄ OMBRA)
 
-Not deployed on Robinhood Chain yet. `contracts/src/OmbraBridge.sol` holds what is locked on Robinhood Chain. `lock(token, amount, dest)`
+Deployed on Robinhood Chain at `0xF43Ab84bD1DD918a3b75cB17F5B1A9CaD2f7dEF4` ([source on Blockscout](https://robinhoodchain.blockscout.com/address/0xF43Ab84bD1DD918a3b75cB17F5B1A9CaD2f7dEF4?tab=contract)). `contracts/src/OmbraBridge.sol` holds what is locked on Robinhood Chain. `lock(token, amount, dest)`
 takes the tokens (`dest` = sha256 of the receiving OMBRA address); the node's bridge service (`server/bridge.mjs`,
 run with `NETWORK=beta BRIDGE=1`) pays the same amount out of the reserve as a sealed output on OMBRA. Coins come
 back by sending them to the bridge's OMBRA address with a sealed memo naming the Robinhood address; after the
