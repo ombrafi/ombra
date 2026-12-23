@@ -218,7 +218,7 @@ function one(which, local) {
     let apiKey = "";
     try { const t = readFileSync(f, "utf8").trim(); apiKey = t.startsWith("{") ? JSON.parse(t).apiKey || "" : t; } catch (e) { console.warn("[compute] provider key not readable:", e.message); return null; }
     if (!apiKey) { console.warn("[compute] provider key file is empty"); return null; }
-    return runpod({ apiKey, image: process.env.COMPUTE_IMAGE || "runpod/pytorch:3.1.0-cu1320-torch280-ubuntu2404", cloud: ["SECURE", "COMMUNITY"].includes(process.env.COMPUTE_CLOUD) ? process.env.COMPUTE_CLOUD : "AUTO", disk: Number(process.env.COMPUTE_DISK_GB || 40), minCuda: process.env.COMPUTE_MIN_CUDA || (process.env.COMPUTE_IMAGE ? "" : "12.9") });
+    return runpod({ apiKey, image: process.env.COMPUTE_IMAGE || "runpod/pytorch:3.1.0-cu1290-torch280-ubuntu2404", cloud: ["SECURE", "COMMUNITY"].includes(process.env.COMPUTE_CLOUD) ? process.env.COMPUTE_CLOUD : "AUTO", disk: Number(process.env.COMPUTE_DISK_GB || 40), minCuda: process.env.COMPUTE_MIN_CUDA || (process.env.COMPUTE_IMAGE ? "" : "12.9") });
   }
   console.warn(`[compute] unknown COMPUTE_PROVIDER "${which}"`);
   return null;
